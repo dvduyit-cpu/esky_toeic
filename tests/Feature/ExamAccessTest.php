@@ -44,6 +44,24 @@ class ExamAccessTest extends TestCase
         return array_merge(['user_id' => $this->student->id, 'exam_id' => $this->exam->id, 'exam_date' => '2026-10-15', 'access_mode' => 'day', 'max_attempts' => 2], $attributes);
     }
 
+    public function test_partial_autosaves_merge_only_changed_answers_and_validate_question_ids(): void
+    {
+        $second = Question::create(['part' => 7, 'content' => 'Second question', 'options' => ['A' => 'First', 'B' => 'Second'], 'correct_option' => 'B', 'created_by' => $this->admin->id]);
+        $this->exam->questions()->attach($second->id, ['position' => 2]);
+        $access = $this->grant();
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start')->assertRedirect();
+        $attempt = ExamAttempt::firstOrFail();
+        $url = '/exam/attempts/'.$attempt->id.'/answers';
+        $this->putJson($url, ['partial' => true, 'answers' => [$this->question->id => 'A']])->assertOk();
+        $this->putJson($url, ['partial' => true, 'answers' => [$second->id => 'B']])->assertOk();
+        $this->assertSame('A', $attempt->fresh()->answers[$this->question->id]);
+        $this->assertSame('B', $attempt->fresh()->answers[$second->id]);
+        $this->putJson($url, ['partial' => true, 'answers' => [999999 => 'A']])->assertUnprocessable();
+        $this->putJson($url, ['partial' => true, 'answers' => [$this->question->id => null]])->assertOk();
+        $this->assertNull($attempt->fresh()->answers[$this->question->id]);
+        $this->assertSame('B', $attempt->fresh()->answers[$second->id]);
+    }
+
     public function test_only_admin_can_grant_day_or_multiple_separate_sessions(): void
     {
         $teacher = User::factory()->create(['role' => 'teacher']);

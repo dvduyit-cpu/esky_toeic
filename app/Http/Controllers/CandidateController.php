@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ExamAccess;
 use App\Models\ExamAttempt;
 use App\Support\ExamTrack;
+use App\Support\ExamMedia;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class CandidateController extends Controller
     public function index(): Response
     {
         $accesses = ExamAccess::where('user_id', auth()->id())->whereHas('exam', fn ($q) => $q->where('exam_track', auth()->user()->exam_track))->with(['exam:id,title,description,duration_minutes,status', 'round:id,name'])->withCount('attempts')->latest('exam_date')->get();
-        $attempts = ExamAttempt::whereIn('exam_access_id', $accesses->pluck('id'))->latest()->get();
+        $attempts = ExamAttempt::whereIn('exam_access_id', $accesses->pluck('id'))->latest()->get(['id', 'exam_access_id', 'attempt_number', 'started_at', 'expires_at', 'submitted_at', 'graded_at']);
         foreach ($attempts as $attempt) {
             if (! $attempt->submitted_at && $attempt->expires_at->isPast()) {
                 DB::transaction(function () use ($attempt) {
@@ -31,7 +32,7 @@ class CandidateController extends Controller
 
         return Inertia::render('Candidate/Home', [
             'accesses' => $accesses->map(fn ($access) => $access->toArray() + ['opens_at' => $access->opensAt()->toIso8601String(), 'closes_at' => $access->closesAt()->toIso8601String()]),
-            'attempts' => $attempts->map(fn ($attempt) => $attempt->only(['id', 'exam_access_id', 'attempt_number', 'started_at', 'expires_at', 'submitted_at', 'graded_at']) + ['total_questions' => count($attempt->questions_snapshot)]),
+            'attempts' => $attempts->map(fn ($attempt) => $attempt->only(['id', 'exam_access_id', 'attempt_number', 'started_at', 'expires_at', 'submitted_at', 'graded_at'])),
             'today' => now('Asia/Bangkok')->toDateString(),
             'server_time' => now()->toIso8601String(),
         ]);
@@ -88,7 +89,7 @@ class CandidateController extends Controller
         return Inertia::render('Candidate/Attempt', [
             'attempt' => $examAttempt->only(['id', 'attempt_number', 'answers', 'started_at', 'expires_at', 'submitted_at', 'graded_at']),
             'exam' => $examAttempt->access->exam->only(['title', 'duration_minutes']),
-            'questions' => collect($examAttempt->questions_snapshot)->map(fn ($question) => collect($question)->except('correct_option')->all()),
+            'questions' => collect($examAttempt->questions_snapshot)->map(fn ($question) => collect($question)->except('correct_option')->all() + ['display_media_path' => ExamMedia::displayPath($question['media_path'] ?? null)]),
             'server_time' => now()->toIso8601String(),
         ]);
     }
@@ -99,7 +100,9 @@ class CandidateController extends Controller
         DB::transaction(function () use ($request, $examAttempt) {
             $attempt = ExamAttempt::whereKey($examAttempt->id)->lockForUpdate()->firstOrFail();
             abort_if($attempt->submitted_at || $attempt->expires_at->isPast(), 409, 'This attempt has ended.');
-            $attempt->update(['answers' => $this->validatedAnswers($request, $attempt)]);
+            $request->validate(['partial' => 'sometimes|boolean']);
+            $answers = $this->validatedAnswers($request, $attempt);
+            $attempt->update(['answers' => $request->boolean('partial') ? array_replace($attempt->answers ?? [], $answers) : $answers]);
         });
 
         return response()->json(['saved' => true]);

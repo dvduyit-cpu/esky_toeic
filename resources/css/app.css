@@ -636,3 +636,7 @@ body:has(.admin-exam-preview){overflow:hidden}
 :is(.page-footer,.candidate-footer,.login-footer,.student-public-footer){text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere}
 :is(.page-footer,.student-public-footer){justify-content:center;text-align:center}
 .student-welcome .student-public-footer>span:last-child{display:block}
+.reading-group-navigation{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 16px;font-size:12px}
+.reading-group-navigation>span{text-align:center}
+.exam-watermark .brand-copy{text-align:center}
+@media(max-width:760px){.reading-group-navigation{flex-wrap:wrap}.reading-group-navigation>span{order:-1;width:100%}.reading-group-navigation>button{padding:8px;font-size:12px}}

@@ -26,7 +26,7 @@ export function groupQuestions(questions, track) {
   const key = shared && question.question_group_id ? `group-${question.question_group_id}` : split ? JSON.stringify([question.passage || '',question.media_path || '']) : `question-${question.id}`;
   const previous = groups[groups.length - 1];
   if (previous?.key === key) previous.questions.push(question);
-  else groups.push({key,split,passage:question.passage,media_path:question.media_path,questions:[question]});
+  else groups.push({key,split,passage:question.passage,media_path:question.media_path,display_media_path:question.display_media_path,questions:[question]});
  }
  return groups;
 }

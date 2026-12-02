@@ -44,7 +44,8 @@ class ExamAttempt extends Model
         $questions = collect($this->questions_snapshot)->filter(fn ($q) =>
             isset($q['part']) && (int) $q['part'] >= $firstPart && (int) $q['part'] <= $lastPart && ($q['kind'] ?? 'mcq') === 'mcq');
         if ($questions->isEmpty()) return null;
-        $correct = $questions->filter(fn ($q) => ($this->answers[$q['id']] ?? null) === $q['correct_option'])->count();
+        $answers = $this->answers ?? [];
+        $correct = $questions->filter(fn ($q) => ($answers[$q['id']] ?? null) === $q['correct_option'])->count();
         return [
             'correct' => $correct, 'total' => $questions->count(),
             'scaled' => $questions->count() === 100 ? $conversion::fromRaw($correct) : null,
@@ -65,17 +66,19 @@ class ExamAttempt extends Model
         $correct = 0;
         $points = 0;
         $pending = false;
+        $answers = $this->answers ?? [];
+        $manualScores = $this->manual_scores ?? [];
         foreach ($this->questions_snapshot as $question) {
             if (($question['kind'] ?? 'mcq') === 'mcq') {
-                if (($this->answers[$question['id']] ?? null) === $question['correct_option']) {
+                if (($answers[$question['id']] ?? null) === $question['correct_option']) {
                     $correct++;
                     $points += (float) ($question['max_points'] ?? 1);
                 }
             } else {
-                if (! array_key_exists($question['id'], $this->manual_scores ?? [])) {
+                if (! array_key_exists($question['id'], $manualScores)) {
                     $pending = true;
                 } else {
-                    $points += (float) $this->manual_scores[$question['id']];
+                    $points += (float) $manualScores[$question['id']];
                 }
             }
         }

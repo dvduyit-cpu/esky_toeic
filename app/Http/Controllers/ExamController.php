@@ -8,6 +8,7 @@ use App\Models\Question;
 use App\Models\QuestionGroup;
 use App\Models\Subject;
 use App\Support\ExamTrack;
+use App\Support\ExamMedia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -51,6 +52,7 @@ return $data;
                 : ($part === 'general' ? $query->whereNull('skill') : $query->where('skill', $part)))
             ->get()->map(fn ($question) => $question->only(['id', 'part', 'skill', 'kind', 'content', 'options', 'correct_option', 'explanation', 'question_group_id']) + [
                 'passage' => $question->group?->passage, 'media_path' => $question->group?->media_path,
+                'display_media_path' => ExamMedia::displayPath($question->group?->media_path),
             ]);
     }
 
@@ -115,6 +117,7 @@ return $data;
             if ($request->hasFile('media_file')) {
                 $uploadedPath = $request->file('media_file')->store('questions/images', 'public');
                 abort_unless($uploadedPath, 500, 'Không thể lưu hình ảnh. Vui lòng thử lại.');
+                ExamMedia::optimize($uploadedPath);
                 $data['media_path'] = $uploadedPath;
             }
             // Edit a private copy for this exam. Other exams and attempt snapshots retain their content.
@@ -155,7 +158,7 @@ return $data;
             return redirect(($request->attributes->get('admin_base') ?: '').'/exams/'.$exam->id.'/preview?part='.$part)->with('success', 'Đã lưu câu hỏi trong đề thi.');
         });
         } catch (\Throwable $exception) {
-            if ($uploadedPath) Storage::disk('public')->delete($uploadedPath);
+            if ($uploadedPath) Storage::disk('public')->delete([$uploadedPath, ExamMedia::optimizedPath($uploadedPath)]);
             throw $exception;
         }
     }

@@ -16,7 +16,12 @@ const imageStyle=computed(()=>crop.value?{
 function loaded(event){
  if(cache.has(props.src)){crop.value=cache.get(props.src);return;}
  const image=event.target;
- const scale=Math.min(1,800/Math.max(image.naturalWidth,image.naturalHeight));
+ if (props.src?.startsWith('/storage/optimized/v2/')) {
+  crop.value={left:0,top:0,width:1,height:1,ratio:image.naturalWidth/image.naturalHeight};
+  cache.set(props.src,crop.value);
+  return;
+ }
+ const scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight));
  const canvas=document.createElement('canvas');
  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
  try{

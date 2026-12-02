@@ -54,6 +54,7 @@ const error = ref('');
 const count = computed(() => Object.values(answers.value).filter(Boolean).length);
 const time = computed(() => `${String(Math.floor(remaining.value / 60)).padStart(2,'0')}:${String(remaining.value % 60).padStart(2,'0')}`);
 let timer, debounce, queue = Promise.resolve(), saving = false, pendingSnapshot = null;
+let savedAnswers = {...answers.value};
 function save() {
  clearTimeout(debounce);
  if (sending.value || props.attempt.submitted_at || remaining.value <= 0) return queue;
@@ -66,7 +67,9 @@ function save() {
    while (pendingSnapshot && !sending.value) {
     const snapshot = pendingSnapshot;
     pendingSnapshot = null;
-    try { await axios.put(`${candidateBase.value}/attempts/${props.attempt.id}/answers`, { answers: snapshot }, { timeout: 10000 }); saveStatus.value = JSON.stringify(snapshot) === JSON.stringify(answers.value) ? 'Saved' : 'Pending save…'; error.value = ''; }
+    const changed=Object.fromEntries([...new Set([...Object.keys(savedAnswers),...Object.keys(snapshot)])].filter(id=>savedAnswers[id]!==snapshot[id]).map(id=>[id,snapshot[id]??null]));
+    if(!Object.keys(changed).length){saveStatus.value='Saved';continue;}
+    try { await axios.put(`${candidateBase.value}/attempts/${props.attempt.id}/answers`, { answers: changed, partial: true }, { timeout: 10000 }); savedAnswers=snapshot; saveStatus.value = JSON.stringify(snapshot) === JSON.stringify(answers.value) ? 'Saved' : 'Pending save…'; error.value = ''; }
     catch (failure) { pendingSnapshot = null; saveStatus.value = 'Save failed'; error.value = failure.response?.status === 409 ? 'Time is up. Loading your receipt…' : 'Could not save answers. Check your connection and retry.'; }
    }
   } finally { saving = false; }
@@ -102,7 +105,7 @@ onUnmounted(() => { if (saveStatus.value === 'Pending save…' && !props.attempt
   <div v-if="error" class="notice error-notice" role="alert">{{ error }}</div>
   <nav ref="partTabs" class="exam-part-tabs" :style="{'--exam-part-count':sections.length}" aria-label="Exam parts"><button v-for="section in sections" :key="section.key" type="button" :disabled="hasPendingRecording" :class="{ active: activePart === section.key }" :aria-pressed="activePart === section.key" @click="activePart = section.key"><strong>{{ section.label }}</strong><span v-if="context.slug!=='toeic'">{{ section.name }}</span><small>{{ section.questions.length }} questions</small></button></nav>
   <div class="exam-columns"><div class="exam-paper">
-   <KeepAlive :max="7"><ExamPaper :key="activePart" :section="activeSection" :track="context.slug" v-model="answers" :disabled="sending || remaining === 0" :current-question="currentQuestion" :watermark="page.props.auth.user.name+' ? #'+attempt.id" :recording-base="candidateBase+'/attempts/'+attempt.id+'/recordings'" @busy="(id,value)=>recordingBusy[id]=value"/></KeepAlive>
+   <KeepAlive :max="7"><ExamPaper :key="activePart" :section="activeSection" :track="context.slug" v-model="answers" :disabled="sending || remaining === 0" :current-question="currentQuestion" :watermark="page.props.auth.user.name+' - #'+attempt.id" :recording-base="candidateBase+'/attempts/'+attempt.id+'/recordings'" @busy="(id,value)=>recordingBusy[id]=value"/></KeepAlive>
    <div class="exam-part-navigation"><button class="secondary" :disabled="hasPendingRecording || sections.findIndex(section => section.key === activePart) === 0" @click="activePart = sections[sections.findIndex(section => section.key === activePart) - 1].key">← Previous part</button><span>{{ activeSection?.label }}</span><button class="secondary" :disabled="hasPendingRecording || sections.findIndex(section => section.key === activePart) === sections.length - 1" @click="activePart = sections[sections.findIndex(section => section.key === activePart) + 1].key">Next part →</button></div>
   </div>
   <aside class="exam-navigator" aria-label="Question navigation"><div class="exam-nav-title"><h2>Answer sheet</h2><strong>{{ progress }}%</strong></div><p>Answered <strong>{{ count }}</strong> / {{ questions.length }} questions</p><div class="exam-progress" role="progressbar" :aria-valuenow="count" :aria-valuemax="questions.length" :aria-valuemin="0" aria-label="Answered questions"><span :style="{ width: progress + '%' }"></span></div><div class="exam-nav-legend"><span><i class="done"></i>Answered</span><span><i></i>Unanswered</span></div>
