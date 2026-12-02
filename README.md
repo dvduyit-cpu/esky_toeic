@@ -32,7 +32,16 @@ Trước lần cài mới, tạo database `esky_toeic` bằng HeidiSQL của Lar
 php artisan db:seed
 ```
 
-Seeder sẽ cập nhật mật khẩu admin nếu chạy lại. Máy hiện tại đã có admin, không cần seed lại.
+Seeder giữ nguyên tài khoản và mật khẩu admin đã có. Sau đó nhập bộ ETS TOEIC 2026 - Test 1 gồm 200 câu, đáp án và liên kết ảnh; chạy lại không tạo trùng hoặc ghi đè đề đã có đủ câu. Đề mới ở trạng thái bản nháp và chưa kèm audio Listening.
+
+Khi đưa lên cPanel, upload cả `database/seeders` (gồm thư mục `data`) và ảnh trong `storage/app/public/exam-media/ets-2026-test-1`. Tại thư mục chứa `artisan`, chạy:
+
+```bash
+php artisan db:seed --force
+php artisan optimize:clear
+```
+
+Chỉ nhập đề, không chạy bước tạo admin: `php artisan db:seed --class=ToeicQuestionSeeder --force`. Seeder báo rõ nếu thiếu file dữ liệu hoặc ảnh; không xóa dữ liệu hiện có. Xem đề tại **Quản lý TOEIC → Đề thi**, kiểm tra rồi mở thi khi sẵn sàng.
 
 ## Phát triển và kiểm tra
 

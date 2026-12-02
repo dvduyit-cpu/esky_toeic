@@ -1,0 +1,2958 @@
+{
+  "title": "ETS TOEIC 2026 - Test 1",
+  "questions": [
+    {
+      "number": 1,
+      "part": 1,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)",
+        "D": "(D)"
+      },
+      "correct_option": "B",
+      "group": "1-1"
+    },
+    {
+      "number": 2,
+      "part": 1,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)",
+        "D": "(D)"
+      },
+      "correct_option": "D",
+      "group": "2-2"
+    },
+    {
+      "number": 3,
+      "part": 1,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)",
+        "D": "(D)"
+      },
+      "correct_option": "C",
+      "group": "3-3"
+    },
+    {
+      "number": 4,
+      "part": 1,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)",
+        "D": "(D)"
+      },
+      "correct_option": "A",
+      "group": "4-4"
+    },
+    {
+      "number": 5,
+      "part": 1,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)",
+        "D": "(D)"
+      },
+      "correct_option": "A",
+      "group": "5-5"
+    },
+    {
+      "number": 6,
+      "part": 1,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)",
+        "D": "(D)"
+      },
+      "correct_option": "C",
+      "group": "6-6"
+    },
+    {
+      "number": 7,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 8,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 9,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 10,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 11,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 12,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 13,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 14,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 15,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 16,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 17,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 18,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 19,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 20,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 21,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 22,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 23,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 24,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 25,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 26,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 27,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 28,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 29,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 30,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 31,
+      "part": 2,
+      "content": "Listen and choose the correct answer.",
+      "options": {
+        "A": "(A)",
+        "B": "(B)",
+        "C": "(C)"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 32,
+      "part": 3,
+      "content": "What type of food product does the speakers' company sell?",
+      "options": {
+        "A": "Candy",
+        "B": "Cheese",
+        "C": "Bread",
+        "D": "Pasta"
+      },
+      "correct_option": "B",
+      "group": "32-34"
+    },
+    {
+      "number": 33,
+      "part": 3,
+      "content": "What does the man suggest?",
+      "options": {
+        "A": "Lowering prices",
+        "B": "Hiring more workers",
+        "C": "Publishing a recipe",
+        "D": "Offering additional options"
+      },
+      "correct_option": "D",
+      "group": "32-34"
+    },
+    {
+      "number": 34,
+      "part": 3,
+      "content": "What does the woman say she will do?",
+      "options": {
+        "A": "Send a schedule update",
+        "B": "Contact a production manager",
+        "C": "Visit the company headquarters",
+        "D": "Plan an advertising campaign"
+      },
+      "correct_option": "B",
+      "group": "32-34"
+    },
+    {
+      "number": 35,
+      "part": 3,
+      "content": "Why is the man calling?",
+      "options": {
+        "A": "To sign up for lessons",
+        "B": "To enter a competition",
+        "C": "To buy tickets to an event",
+        "D": "To ask about branded merchandise"
+      },
+      "correct_option": "C",
+      "group": "35-37"
+    },
+    {
+      "number": 36,
+      "part": 3,
+      "content": "What did Ife Rotimi do last month?",
+      "options": {
+        "A": "She won a regional tournament.",
+        "B": "She gave a television interview.",
+        "C": "She started an institute.",
+        "D": "She hired a new coach."
+      },
+      "correct_option": "A",
+      "group": "35-37"
+    },
+    {
+      "number": 37,
+      "part": 3,
+      "content": "What does the woman say is required?",
+      "options": {
+        "A": "A parking permit",
+        "B": "A photo ID",
+        "C": "Contact information",
+        "D": "Advance payment"
+      },
+      "correct_option": "D",
+      "group": "35-37"
+    },
+    {
+      "number": 38,
+      "part": 3,
+      "content": "What event are the speakers planning?",
+      "options": {
+        "A": "A fund-raising dinner",
+        "B": "An art gallery opening",
+        "C": "An awards ceremony",
+        "D": "A children's book fair"
+      },
+      "correct_option": "A",
+      "group": "38-40"
+    },
+    {
+      "number": 39,
+      "part": 3,
+      "content": "What task does the woman ask the man to help with?",
+      "options": {
+        "A": "Arranging a shuttle service",
+        "B": "Choosing a catering firm",
+        "C": "Preparing a speech",
+        "D": "Sending out invitations"
+      },
+      "correct_option": "D",
+      "group": "38-40"
+    },
+    {
+      "number": 40,
+      "part": 3,
+      "content": "What does the woman say she will do?",
+      "options": {
+        "A": "E-mail a list",
+        "B": "Speak with a colleague",
+        "C": "Provide a password",
+        "D": "Post a job opening"
+      },
+      "correct_option": "A",
+      "group": "38-40"
+    },
+    {
+      "number": 41,
+      "part": 3,
+      "content": "What event are the speakers preparing for?",
+      "options": {
+        "A": "A new-employee orientation",
+        "B": "A grand opening",
+        "C": "A community festival",
+        "D": "A trade show"
+      },
+      "correct_option": "C",
+      "group": "41-43"
+    },
+    {
+      "number": 42,
+      "part": 3,
+      "content": "What is mentioned about some pens?",
+      "options": {
+        "A": "They are available in multiple colors.",
+        "B": "They use permanent ink.",
+        "C": "They are preferred by book authors.",
+        "D": "They are made from paper."
+      },
+      "correct_option": "D",
+      "group": "41-43"
+    },
+    {
+      "number": 43,
+      "part": 3,
+      "content": "What does the woman offer to do?",
+      "options": {
+        "A": "Reserve a booth",
+        "B": "Place an order",
+        "C": "Organize a focus group",
+        "D": "Revise a budget"
+      },
+      "correct_option": "B",
+      "group": "41-43"
+    },
+    {
+      "number": 44,
+      "part": 3,
+      "content": "Where does the woman work?",
+      "options": {
+        "A": "At a delivery service",
+        "B": "At an electronics store",
+        "C": "At a recycling facility",
+        "D": "At a real estate agency"
+      },
+      "correct_option": "C",
+      "group": "44-46"
+    },
+    {
+      "number": 45,
+      "part": 3,
+      "content": "What does the man want to dispose of?",
+      "options": {
+        "A": "Yard waste",
+        "B": "Used furniture",
+        "C": "Electronics",
+        "D": "Books"
+      },
+      "correct_option": "C",
+      "group": "44-46"
+    },
+    {
+      "number": 46,
+      "part": 3,
+      "content": "What does the woman say can be found on a Web site?",
+      "options": {
+        "A": "A list of companies",
+        "B": "Hours of operation",
+        "C": "A permit application",
+        "D": "Directions to a site"
+      },
+      "correct_option": "A",
+      "group": "44-46"
+    },
+    {
+      "number": 47,
+      "part": 3,
+      "content": "How do the speakers know each other?",
+      "options": {
+        "A": "They took a class together.",
+        "B": "They used to work for the same company.",
+        "C": "They grew up in the same neighborhood.",
+        "D": "They met on a train."
+      },
+      "correct_option": "A",
+      "group": "47-49"
+    },
+    {
+      "number": 48,
+      "part": 3,
+      "content": "What type of business does the man most likely own?",
+      "options": {
+        "A": "A fitness center",
+        "B": "A real estate agency",
+        "C": "A culinary school",
+        "D": "A bakery"
+      },
+      "correct_option": "D",
+      "group": "47-49"
+    },
+    {
+      "number": 49,
+      "part": 3,
+      "content": "What advantage does the woman point out about a rental space?",
+      "options": {
+        "A": "Its price",
+        "B": "Its size",
+        "C": "Its location",
+        "D": "Its design"
+      },
+      "correct_option": "C",
+      "group": "47-49"
+    },
+    {
+      "number": 50,
+      "part": 3,
+      "content": "Who most likely are the speakers?",
+      "options": {
+        "A": "Film actors",
+        "B": "Museum directors",
+        "C": "Video game developers",
+        "D": "Investigative journalists"
+      },
+      "correct_option": "C",
+      "group": "50-52"
+    },
+    {
+      "number": 51,
+      "part": 3,
+      "content": "What did the man recently do?",
+      "options": {
+        "A": "He secured some funding.",
+        "B": "He tested a product.",
+        "C": "He read a script.",
+        "D": "He conducted an interview."
+      },
+      "correct_option": "B",
+      "group": "50-52"
+    },
+    {
+      "number": 52,
+      "part": 3,
+      "content": "What does the woman suggest?",
+      "options": {
+        "A": "Consulting a colleague",
+        "B": "Planning an event",
+        "C": "Negotiating a contract",
+        "D": "Giving a client an update"
+      },
+      "correct_option": "A",
+      "group": "50-52"
+    },
+    {
+      "number": 53,
+      "part": 3,
+      "content": "Who most likely is the man?",
+      "options": {
+        "A": "A delivery driver",
+        "B": "A security guard",
+        "C": "A maintenance worker",
+        "D": "A customer service representative"
+      },
+      "correct_option": "C",
+      "group": "53-55"
+    },
+    {
+      "number": 54,
+      "part": 3,
+      "content": "What problem does the woman describe?",
+      "options": {
+        "A": "A device is malfunctioning.",
+        "B": "A key is missing.",
+        "C": "A parking area is unavailable.",
+        "D": "A package was not received."
+      },
+      "correct_option": "A",
+      "group": "53-55"
+    },
+    {
+      "number": 55,
+      "part": 3,
+      "content": "What does the woman mean when she says, \"it's supposed to be below freezing tonight\"?",
+      "options": {
+        "A": "She is surprised by the weather forecast.",
+        "B": "She wants a service to be completed sooner.",
+        "C": "She will move some items indoors.",
+        "D": "She would prefer to park near her apartment."
+      },
+      "correct_option": "B",
+      "group": "53-55"
+    },
+    {
+      "number": 56,
+      "part": 3,
+      "content": "Why do the men want to speak to the woman?",
+      "options": {
+        "A": "To review a building design",
+        "B": "To discuss a loan",
+        "C": "To develop an advertising plan",
+        "D": "To purchase some supplies"
+      },
+      "correct_option": "B",
+      "group": "56-58"
+    },
+    {
+      "number": 57,
+      "part": 3,
+      "content": "What type of business do the men own?",
+      "options": {
+        "A": "A sports equipment store",
+        "B": "A winter apparel store",
+        "C": "An automobile dealership",
+        "D": "A hotel chain"
+      },
+      "correct_option": "A",
+      "group": "56-58"
+    },
+    {
+      "number": 58,
+      "part": 3,
+      "content": "According to the men, what has changed recently?",
+      "options": {
+        "A": "Roads have become more accessible.",
+        "B": "Costs have decreased.",
+        "C": "Tourism has increased.",
+        "D": "Weather patterns have shifted."
+      },
+      "correct_option": "C",
+      "group": "56-58"
+    },
+    {
+      "number": 59,
+      "part": 3,
+      "content": "What does the man want to do?",
+      "options": {
+        "A": "Provide training opportunities",
+        "B": "Upgrade machinery",
+        "C": "Hire additional employees",
+        "D": "Reorganize the factory layout"
+      },
+      "correct_option": "A",
+      "group": "59-61"
+    },
+    {
+      "number": 60,
+      "part": 3,
+      "content": "What is the woman concerned about?",
+      "options": {
+        "A": "Increasing expenses",
+        "B": "Introducing errors",
+        "C": "Reducing productivity",
+        "D": "Causing confusion"
+      },
+      "correct_option": "C",
+      "group": "59-61"
+    },
+    {
+      "number": 61,
+      "part": 3,
+      "content": "What does the man mean when he says, \"High-quality video can be recorded and edited with a smartphone\"?",
+      "options": {
+        "A": "A new policy should be established.",
+        "B": "An idea is easy to implement.",
+        "C": "Data security is a concern.",
+        "D": "Some information should be verified."
+      },
+      "correct_option": "B",
+      "group": "59-61"
+    },
+    {
+      "number": 62,
+      "part": 3,
+      "content": "Where is the woman?",
+      "options": {
+        "A": "At a restaurant",
+        "B": "At a travel agency",
+        "C": "At an airport",
+        "D": "At a warehouse"
+      },
+      "correct_option": "C",
+      "group": "62-64"
+    },
+    {
+      "number": 63,
+      "part": 3,
+      "content": "Look at the graphic. When does the woman prefer to meet with an investor?",
+      "options": {
+        "A": "On Monday",
+        "B": "On Tuesday",
+        "C": "On Wednesday",
+        "D": "On Thursday"
+      },
+      "correct_option": "C",
+      "group": "62-64"
+    },
+    {
+      "number": 64,
+      "part": 3,
+      "content": "What good news does the man share?",
+      "options": {
+        "A": "A colleague received a promotion.",
+        "B": "A conference proposal was accepted.",
+        "C": "An airline ticket has been upgraded.",
+        "D": "A company won an award."
+      },
+      "correct_option": "D",
+      "group": "62-64"
+    },
+    {
+      "number": 65,
+      "part": 3,
+      "content": "Where do the speakers work?",
+      "options": {
+        "A": "At an amusement park",
+        "B": "At an art museum",
+        "C": "At a concert hall",
+        "D": "At a botanical garden"
+      },
+      "correct_option": "D",
+      "group": "65-67"
+    },
+    {
+      "number": 66,
+      "part": 3,
+      "content": "Look at the graphic. Which page on the Web site does the man want to change?",
+      "options": {
+        "A": "Page 1",
+        "B": "Page 2",
+        "C": "Page 3",
+        "D": "Page 4"
+      },
+      "correct_option": "A",
+      "group": "65-67"
+    },
+    {
+      "number": 67,
+      "part": 3,
+      "content": "Why does the woman say she cannot complete a task until Monday?",
+      "options": {
+        "A": "She requires approval from a manager.",
+        "B": "She is attending a workshop.",
+        "C": "Some software is being updated.",
+        "D": "Some clients will be arriving soon."
+      },
+      "correct_option": "C",
+      "group": "65-67"
+    },
+    {
+      "number": 68,
+      "part": 3,
+      "content": "What news does the man share?",
+      "options": {
+        "A": "A station road will be closed for repair.",
+        "B": "A project has been approved.",
+        "C": "A parking area has been expanded.",
+        "D": "An office will relocate."
+      },
+      "correct_option": "B",
+      "group": "68-70"
+    },
+    {
+      "number": 69,
+      "part": 3,
+      "content": "Look at the graphic. Where do the speakers decide to install some bicycle racks?",
+      "options": {
+        "A": "Near the covered parking area",
+        "B": "Near the long-term parking area",
+        "C": "Near the short-term parking area",
+        "D": "Near the overflow parking area"
+      },
+      "correct_option": "A",
+      "group": "68-70"
+    },
+    {
+      "number": 70,
+      "part": 3,
+      "content": "Why does the woman say she will contact some companies?",
+      "options": {
+        "A": "To arrange a loan",
+        "B": "To apply for a permit",
+        "C": "To ask for estimates",
+        "D": "To create a proposal"
+      },
+      "correct_option": "C",
+      "group": "68-70"
+    },
+    {
+      "number": 71,
+      "part": 4,
+      "content": "What type of products does the business repair?",
+      "options": {
+        "A": "Computers",
+        "B": "Vehicles",
+        "C": "Light fixtures",
+        "D": "Kitchen appliances"
+      },
+      "correct_option": "B",
+      "group": "71-73"
+    },
+    {
+      "number": 72,
+      "part": 4,
+      "content": "What special benefit does the speaker mention?",
+      "options": {
+        "A": "Free pickup",
+        "B": "Online scheduling",
+        "C": "Extended warranties",
+        "D": "A membership loyalty program"
+      },
+      "correct_option": "C",
+      "group": "71-73"
+    },
+    {
+      "number": 73,
+      "part": 4,
+      "content": "Why will a business close on Friday?",
+      "options": {
+        "A": "For an inventory count",
+        "B": "For employee training",
+        "C": "For a company celebration",
+        "D": "For equipment installation"
+      },
+      "correct_option": "A",
+      "group": "71-73"
+    },
+    {
+      "number": 74,
+      "part": 4,
+      "content": "Who most likely is the speaker?",
+      "options": {
+        "A": "A facilities manager",
+        "B": "A human resources representative",
+        "C": "A security officer",
+        "D": "A corporate executive"
+      },
+      "correct_option": "B",
+      "group": "74-76"
+    },
+    {
+      "number": 75,
+      "part": 4,
+      "content": "According to the speaker, what will the listeners find in a binder?",
+      "options": {
+        "A": "A map of the building",
+        "B": "An employment contract",
+        "C": "An identification badge",
+        "D": "Log-in credentials"
+      },
+      "correct_option": "D",
+      "group": "74-76"
+    },
+    {
+      "number": 76,
+      "part": 4,
+      "content": "What does the speaker say about department files?",
+      "options": {
+        "A": "They are only accessible from company computers.",
+        "B": "They must be password protected.",
+        "C": "They must follow a specific naming convention.",
+        "D": "They must be archived annually."
+      },
+      "correct_option": "A",
+      "group": "74-76"
+    },
+    {
+      "number": 77,
+      "part": 4,
+      "content": "Where does the speaker work?",
+      "options": {
+        "A": "At a laundry facility",
+        "B": "At an amusement park",
+        "C": "At a sports stadium",
+        "D": "At a fitness center"
+      },
+      "correct_option": "B",
+      "group": "77-79"
+    },
+    {
+      "number": 78,
+      "part": 4,
+      "content": "What does the speaker say about an item she ordered a month ago?",
+      "options": {
+        "A": "It arrived later than expected.",
+        "B": "It was damaged during delivery.",
+        "C": "She needs help assembling it.",
+        "D": "She is pleased with it."
+      },
+      "correct_option": "D",
+      "group": "77-79"
+    },
+    {
+      "number": 79,
+      "part": 4,
+      "content": "What does the speaker ask the listener to confirm?",
+      "options": {
+        "A": "Whether a new product will be available soon",
+        "B": "When a replacement part will be shipped",
+        "C": "How long a warranty lasts",
+        "D": "Who to contact about future orders"
+      },
+      "correct_option": "A",
+      "group": "77-79"
+    },
+    {
+      "number": 80,
+      "part": 4,
+      "content": "What type of product does the speaker's company make?",
+      "options": {
+        "A": "Furniture",
+        "B": "Luggage",
+        "C": "Bedding",
+        "D": "Clothing"
+      },
+      "correct_option": "D",
+      "group": "80-82"
+    },
+    {
+      "number": 81,
+      "part": 4,
+      "content": "What does the speaker recommend doing?",
+      "options": {
+        "A": "Manufacturing some products locally",
+        "B": "Offering free shipping",
+        "C": "Participating in a trade show",
+        "D": "Developing a new product line"
+      },
+      "correct_option": "A",
+      "group": "80-82"
+    },
+    {
+      "number": 82,
+      "part": 4,
+      "content": "What will happen at the next meeting?",
+      "options": {
+        "A": "A vote will take place.",
+        "B": "A consultant will give a presentation.",
+        "C": "Some contracts will be updated.",
+        "D": "Safety procedures will be reviewed."
+      },
+      "correct_option": "B",
+      "group": "80-82"
+    },
+    {
+      "number": 83,
+      "part": 4,
+      "content": "What is the announcement mainly about?",
+      "options": {
+        "A": "A promotional event",
+        "B": "A vacation package",
+        "C": "A building renovation",
+        "D": "A travel delay"
+      },
+      "correct_option": "D",
+      "group": "83-85"
+    },
+    {
+      "number": 84,
+      "part": 4,
+      "content": "Why does the speaker say, \"A bus will be departing for that destination in fifteen minutes\"?",
+      "options": {
+        "A": "To suggest an alternative arrangement",
+        "B": "To explain an extended wait time",
+        "C": "To recommend changing the travel date",
+        "D": "To inform customers about a new destination"
+      },
+      "correct_option": "A",
+      "group": "83-85"
+    },
+    {
+      "number": 85,
+      "part": 4,
+      "content": "What does the speaker remind the listeners about?",
+      "options": {
+        "A": "How to download a mobile application",
+        "B": "Where a waiting area is located",
+        "C": "How to reserve tickets",
+        "D": "Where to buy food"
+      },
+      "correct_option": "D",
+      "group": "83-85"
+    },
+    {
+      "number": 86,
+      "part": 4,
+      "content": "Where does the speaker most likely work?",
+      "options": {
+        "A": "At a graphic design company",
+        "B": "At a law firm",
+        "C": "At a photography studio",
+        "D": "At a museum"
+      },
+      "correct_option": "A",
+      "group": "86-88"
+    },
+    {
+      "number": 87,
+      "part": 4,
+      "content": "What did the listener receive by e-mail?",
+      "options": {
+        "A": "A newsletter",
+        "B": "Some images",
+        "C": "An invoice",
+        "D": "Some contracts"
+      },
+      "correct_option": "B",
+      "group": "86-88"
+    },
+    {
+      "number": 88,
+      "part": 4,
+      "content": "Why is the speaker unavailable next week?",
+      "options": {
+        "A": "She will be working at another branch.",
+        "B": "She will be with other clients.",
+        "C": "She will be on vacation.",
+        "D": "She will be at an industry conference."
+      },
+      "correct_option": "C",
+      "group": "86-88"
+    },
+    {
+      "number": 89,
+      "part": 4,
+      "content": "Who most likely are the listeners?",
+      "options": {
+        "A": "Investors",
+        "B": "Government officials",
+        "C": "Engineers",
+        "D": "Journalists"
+      },
+      "correct_option": "D",
+      "group": "89-91"
+    },
+    {
+      "number": 90,
+      "part": 4,
+      "content": "What does the speaker mean when she says, \"All of ours are at least ten years old\"?",
+      "options": {
+        "A": "An event needs to be relocated.",
+        "B": "An upgrade is not feasible.",
+        "C": "A project team has a lot of experience.",
+        "D": "Some company policies are outdated."
+      },
+      "correct_option": "B",
+      "group": "89-91"
+    },
+    {
+      "number": 91,
+      "part": 4,
+      "content": "According to the speaker, what can be requested by e-mail?",
+      "options": {
+        "A": "Some presentation slides",
+        "B": "Some product samples",
+        "C": "A report summary",
+        "D": "A discounted ticket"
+      },
+      "correct_option": "C",
+      "group": "89-91"
+    },
+    {
+      "number": 92,
+      "part": 4,
+      "content": "What does the speaker want to do?",
+      "options": {
+        "A": "Increase online sales",
+        "B": "Upgrade a payment system",
+        "C": "Create a new product line",
+        "D": "Add store locations"
+      },
+      "correct_option": "B",
+      "group": "92-94"
+    },
+    {
+      "number": 93,
+      "part": 4,
+      "content": "According to the speaker, what is the customers' main complaint?",
+      "options": {
+        "A": "Long lines",
+        "B": "High prices",
+        "C": "Unavailable items",
+        "D": "Unfriendly staff"
+      },
+      "correct_option": "A",
+      "group": "92-94"
+    },
+    {
+      "number": 94,
+      "part": 4,
+      "content": "Why does the speaker say, \"that's our busiest location\"?",
+      "options": {
+        "A": "To request some feedback",
+        "B": "To compliment some staff",
+        "C": "To express frustration",
+        "D": "To justify a choice"
+      },
+      "correct_option": "D",
+      "group": "92-94"
+    },
+    {
+      "number": 95,
+      "part": 4,
+      "content": "According to the speaker, what is special about the Reston Office Tower?",
+      "options": {
+        "A": "It features an indoor garden.",
+        "B": "It exhibits work from local artists.",
+        "C": "It runs on solar power.",
+        "D": "It has won many awards."
+      },
+      "correct_option": "A",
+      "group": "95-97"
+    },
+    {
+      "number": 96,
+      "part": 4,
+      "content": "Look at the graphic. Which floors will be occupied in January?",
+      "options": {
+        "A": "Floors 1–5",
+        "B": "Floors 6–10",
+        "C": "Floors 11–14",
+        "D": "Floors 15–17"
+      },
+      "correct_option": "C",
+      "group": "95-97"
+    },
+    {
+      "number": 97,
+      "part": 4,
+      "content": "What does the speaker say is available on a Web site?",
+      "options": {
+        "A": "Some photographs",
+        "B": "An event schedule",
+        "C": "A floor layout",
+        "D": "A recorded interview"
+      },
+      "correct_option": "D",
+      "group": "95-97"
+    },
+    {
+      "number": 98,
+      "part": 4,
+      "content": "Who most likely are the listeners?",
+      "options": {
+        "A": "Safety engineers",
+        "B": "Laboratory technicians",
+        "C": "Legal consultants",
+        "D": "Business investors"
+      },
+      "correct_option": "D",
+      "group": "98-100"
+    },
+    {
+      "number": 99,
+      "part": 4,
+      "content": "Look at the graphic. Where will a new mine be built?",
+      "options": {
+        "A": "At site 1",
+        "B": "At site 2",
+        "C": "At site 3",
+        "D": "At site 4"
+      },
+      "correct_option": "C",
+      "group": "98-100"
+    },
+    {
+      "number": 100,
+      "part": 4,
+      "content": "What does the speaker say is the next step?",
+      "options": {
+        "A": "Applying for permits",
+        "B": "Installing equipment",
+        "C": "Hiring additional staff",
+        "D": "Updating a manual"
+      },
+      "correct_option": "A",
+      "group": "98-100"
+    },
+    {
+      "number": 101,
+      "part": 5,
+      "content": "The lecture will take place at 6:00 P.M., ------- which attendees may ask questions.",
+      "options": {
+        "A": "across",
+        "B": "after",
+        "C": "inside",
+        "D": "among"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 102,
+      "part": 5,
+      "content": "The ------- antique shop in Pepper Valley will close down next month.",
+      "options": {
+        "A": "last",
+        "B": "lasts",
+        "C": "lasted",
+        "D": "lasting"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 103,
+      "part": 5,
+      "content": "Merryville residents will receive an online status ------- about the ongoing bridge construction project.",
+      "options": {
+        "A": "update",
+        "B": "change",
+        "C": "payment",
+        "D": "request"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 104,
+      "part": 5,
+      "content": "As a result of ------- many years leading media organizations, Ms. Ayo was selected for the Dowel Journalism Prize.",
+      "options": {
+        "A": "she",
+        "B": "her",
+        "C": "hers",
+        "D": "herself"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 105,
+      "part": 5,
+      "content": "To stop the ------- of computer viruses, do not open suspicious e-mails.",
+      "options": {
+        "A": "break",
+        "B": "spread",
+        "C": "balance",
+        "D": "surface"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 106,
+      "part": 5,
+      "content": "The hiring manager ------- considered each applicant's résumé and qualifications.",
+      "options": {
+        "A": "caring",
+        "B": "careful",
+        "C": "carefully",
+        "D": "carefulness"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 107,
+      "part": 5,
+      "content": "In October, Mr. Sakamoto will leave for New Zealand ------- will oversee the opening of the new Auckland branch.",
+      "options": {
+        "A": "because",
+        "B": "in addition",
+        "C": "and",
+        "D": "prior to"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 108,
+      "part": 5,
+      "content": "Tarateer Pharmaceuticals is varying its product ------- to include over-the-counter medications.",
+      "options": {
+        "A": "to line",
+        "B": "lining",
+        "C": "lined",
+        "D": "line"
+      },
+      "correct_option": "D",
+      "group": null
+    },
+    {
+      "number": 109,
+      "part": 5,
+      "content": "Dynart, Inc., continuously ------- new ways to reduce its use of plastics.",
+      "options": {
+        "A": "seeks",
+        "B": "seeker",
+        "C": "to seek",
+        "D": "seeking"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 110,
+      "part": 5,
+      "content": "The cash registers at Pirkle Books automatically ------- the remaining inventory of books available.",
+      "options": {
+        "A": "calculate",
+        "B": "calculator",
+        "C": "calculating",
+        "D": "calculation"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 111,
+      "part": 5,
+      "content": "The product team is designing mapping software that can ------- locate underground minerals.",
+      "options": {
+        "A": "infinitely",
+        "B": "sincerely",
+        "C": "precisely",
+        "D": "greatly"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 112,
+      "part": 5,
+      "content": "According to CEO Mayu Yamada, it would not be ------- responsible to expand the warehouse at this time.",
+      "options": {
+        "A": "finance",
+        "B": "financials",
+        "C": "financially",
+        "D": "financing"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 113,
+      "part": 5,
+      "content": "Analysts cannot say with any ------- what the regional demand for electric trucks will be.",
+      "options": {
+        "A": "certainty",
+        "B": "justice",
+        "C": "excellence",
+        "D": "denial"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 114,
+      "part": 5,
+      "content": "As part of its marketing campaign, Elegancia Dishware is ------- soliciting feedback from customers.",
+      "options": {
+        "A": "lightly",
+        "B": "loyally",
+        "C": "actively",
+        "D": "cleanly"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 115,
+      "part": 5,
+      "content": "Rain gardens are intended to ------- water to prevent flooding of local roads.",
+      "options": {
+        "A": "engage",
+        "B": "undergo",
+        "C": "absorb",
+        "D": "overwhelm"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 116,
+      "part": 5,
+      "content": "Theta Industries' training program aims to increase the ------- of its manufacturing systems.",
+      "options": {
+        "A": "producer",
+        "B": "produced",
+        "C": "productive",
+        "D": "productivity"
+      },
+      "correct_option": "D",
+      "group": null
+    },
+    {
+      "number": 117,
+      "part": 5,
+      "content": "The board of directors has voted to award Mr. Mitrakos a bonus for his role ------- obtaining the international contract.",
+      "options": {
+        "A": "in",
+        "B": "at",
+        "C": "except",
+        "D": "apart"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 118,
+      "part": 5,
+      "content": "The finance director gave his approval ------- the project can move forward.",
+      "options": {
+        "A": "along",
+        "B": "furthermore",
+        "C": "cautiously",
+        "D": "so that"
+      },
+      "correct_option": "D",
+      "group": null
+    },
+    {
+      "number": 119,
+      "part": 5,
+      "content": "The newspaper article describes ways job seekers can ------- for having little workplace experience.",
+      "options": {
+        "A": "reply",
+        "B": "capture",
+        "C": "compensate",
+        "D": "accumulate"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 120,
+      "part": 5,
+      "content": "Mr. Ellis and Ms. Barnes were both highly qualified, but ------- got the job.",
+      "options": {
+        "A": "myself",
+        "B": "neither",
+        "C": "anybody",
+        "D": "whoever"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 121,
+      "part": 5,
+      "content": "Ennis Photography purchased all new lighting equipment ------- the high cost.",
+      "options": {
+        "A": "even though",
+        "B": "however",
+        "C": "until",
+        "D": "despite"
+      },
+      "correct_option": "D",
+      "group": null
+    },
+    {
+      "number": 122,
+      "part": 5,
+      "content": "Marburton residents who wish to ------- a home should contact the award-winning team at Kwan Real Estate.",
+      "options": {
+        "A": "seller",
+        "B": "sold",
+        "C": "sell",
+        "D": "selling"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 123,
+      "part": 5,
+      "content": "Maswa Bistro began a ------- agreement with local farmers to purchase a set amount of produce each week.",
+      "options": {
+        "A": "disruptive",
+        "B": "cooperative",
+        "C": "grateful",
+        "D": "concerned"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 124,
+      "part": 5,
+      "content": "The City of Doyle's new downtown parking ------- have been met with opposition by residents and visitors.",
+      "options": {
+        "A": "restricts",
+        "B": "restricted",
+        "C": "restrictions",
+        "D": "restricting"
+      },
+      "correct_option": "C",
+      "group": null
+    },
+    {
+      "number": 125,
+      "part": 5,
+      "content": "The plumbing position requires extensive training, even for those who studied ------- in technical school.",
+      "options": {
+        "A": "diligently",
+        "B": "scientifically",
+        "C": "objectively",
+        "D": "decidedly"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 126,
+      "part": 5,
+      "content": "With its fixed price -------, Omega Cellular guarantees no phone bill increases for three years.",
+      "options": {
+        "A": "assurance",
+        "B": "assuredly",
+        "C": "assuring",
+        "D": "assures"
+      },
+      "correct_option": "A",
+      "group": null
+    },
+    {
+      "number": 127,
+      "part": 5,
+      "content": "As chief analytics officer, Mr. Ko has worked at Lochston Ltd. with great ------- for more than twenty years.",
+      "options": {
+        "A": "deduction",
+        "B": "duplication",
+        "C": "declaration",
+        "D": "dedication"
+      },
+      "correct_option": "D",
+      "group": null
+    },
+    {
+      "number": 128,
+      "part": 5,
+      "content": "Milltown Hospital's cafeteria serves lunch seven days a week ------- only on weekdays.",
+      "options": {
+        "A": "up to",
+        "B": "as though",
+        "C": "each time",
+        "D": "rather than"
+      },
+      "correct_option": "D",
+      "group": null
+    },
+    {
+      "number": 129,
+      "part": 5,
+      "content": "The store's entire inventory of lumber comes from a nearby ------- supplier.",
+      "options": {
+        "A": "financial",
+        "B": "promotional",
+        "C": "chemical",
+        "D": "commercial"
+      },
+      "correct_option": "D",
+      "group": null
+    },
+    {
+      "number": 130,
+      "part": 5,
+      "content": "For a $95 ------- fee, our mechanics will determine what repairs are needed.",
+      "options": {
+        "A": "diagnosed",
+        "B": "diagnostic",
+        "C": "diagnosable",
+        "D": "diagnose"
+      },
+      "correct_option": "B",
+      "group": null
+    },
+    {
+      "number": 131,
+      "part": 6,
+      "content": "Choose the best answer for blank [131].",
+      "options": {
+        "A": "Staff members have written articles for the local newspaper.",
+        "B": "Installing lights can enhance the effect of a well-designed garden.",
+        "C": "Local competitors cannot beat the prices we charge.",
+        "D": "Riessler Landscaping's goal is to make your vision a reality."
+      },
+      "correct_option": "D",
+      "group": "131-134"
+    },
+    {
+      "number": 132,
+      "part": 6,
+      "content": "Choose the best answer for blank [132].",
+      "options": {
+        "A": "years",
+        "B": "space",
+        "C": "beauty",
+        "D": "moisture"
+      },
+      "correct_option": "C",
+      "group": "131-134"
+    },
+    {
+      "number": 133,
+      "part": 6,
+      "content": "Choose the best answer for blank [133].",
+      "options": {
+        "A": "also",
+        "B": "rarely",
+        "C": "somehow",
+        "D": "nevertheless"
+      },
+      "correct_option": "A",
+      "group": "131-134"
+    },
+    {
+      "number": 134,
+      "part": 6,
+      "content": "Choose the best answer for blank [134].",
+      "options": {
+        "A": "its",
+        "B": "our",
+        "C": "others",
+        "D": "their"
+      },
+      "correct_option": "B",
+      "group": "131-134"
+    },
+    {
+      "number": 135,
+      "part": 6,
+      "content": "Choose the best answer for blank [135].",
+      "options": {
+        "A": "We especially value our long-term customers.",
+        "B": "Please join our holiday celebration.",
+        "C": "Our annual report will be released soon.",
+        "D": "You have been a valuable member of our team."
+      },
+      "correct_option": "D",
+      "group": "135-138"
+    },
+    {
+      "number": 136,
+      "part": 6,
+      "content": "Choose the best answer for blank [136].",
+      "options": {
+        "A": "will show",
+        "B": "must show",
+        "C": "have shown",
+        "D": "are showing"
+      },
+      "correct_option": "C",
+      "group": "135-138"
+    },
+    {
+      "number": 137,
+      "part": 6,
+      "content": "Choose the best answer for blank [137].",
+      "options": {
+        "A": "then",
+        "B": "soon",
+        "C": "instead",
+        "D": "likewise"
+      },
+      "correct_option": "B",
+      "group": "135-138"
+    },
+    {
+      "number": 138,
+      "part": 6,
+      "content": "Choose the best answer for blank [138].",
+      "options": {
+        "A": "milestone",
+        "B": "consensus",
+        "C": "destination",
+        "D": "understanding"
+      },
+      "correct_option": "A",
+      "group": "135-138"
+    },
+    {
+      "number": 139,
+      "part": 6,
+      "content": "Choose the best answer for blank [139].",
+      "options": {
+        "A": "finalizing",
+        "B": "finalize",
+        "C": "finalized",
+        "D": "finalizes"
+      },
+      "correct_option": "A",
+      "group": "139-142"
+    },
+    {
+      "number": 140,
+      "part": 6,
+      "content": "Choose the best answer for blank [140].",
+      "options": {
+        "A": "organizations",
+        "B": "schedules",
+        "C": "colors",
+        "D": "times"
+      },
+      "correct_option": "C",
+      "group": "139-142"
+    },
+    {
+      "number": 141,
+      "part": 6,
+      "content": "Choose the best answer for blank [141].",
+      "options": {
+        "A": "I have already begun drawing up plans for your kitchen.",
+        "B": "We are not planning to begin work for another two weeks.",
+        "C": "Your living room is particularly spacious and airy.",
+        "D": "We have not yet received your current payment."
+      },
+      "correct_option": "B",
+      "group": "139-142"
+    },
+    {
+      "number": 142,
+      "part": 6,
+      "content": "Choose the best answer for blank [142].",
+      "options": {
+        "A": "them",
+        "B": "ours",
+        "C": "his",
+        "D": "me"
+      },
+      "correct_option": "D",
+      "group": "139-142"
+    },
+    {
+      "number": 143,
+      "part": 6,
+      "content": "Choose the best answer for blank [143].",
+      "options": {
+        "A": "satisfied",
+        "B": "satisfaction",
+        "C": "satisfactory",
+        "D": "satisfactorily"
+      },
+      "correct_option": "C",
+      "group": "143-146"
+    },
+    {
+      "number": 144,
+      "part": 6,
+      "content": "Choose the best answer for blank [144].",
+      "options": {
+        "A": "photo",
+        "B": "lecture",
+        "C": "summary",
+        "D": "schedule"
+      },
+      "correct_option": "C",
+      "group": "143-146"
+    },
+    {
+      "number": 145,
+      "part": 6,
+      "content": "Choose the best answer for blank [145].",
+      "options": {
+        "A": "To repeat",
+        "B": "For instance",
+        "C": "Otherwise",
+        "D": "Consequently"
+      },
+      "correct_option": "B",
+      "group": "143-146"
+    },
+    {
+      "number": 146,
+      "part": 6,
+      "content": "Choose the best answer for blank [146].",
+      "options": {
+        "A": "We hope you will use this resource to manage your health-care needs.",
+        "B": "The staff will close the office early on Friday afternoons.",
+        "C": "Please be sure to come to our office fifteen minutes in advance.",
+        "D": "We apologize for any confusion about your appointment time."
+      },
+      "correct_option": "A",
+      "group": "143-146"
+    },
+    {
+      "number": 147,
+      "part": 7,
+      "content": "What is the purpose of the notice?",
+      "options": {
+        "A": "To invite residents to a meeting on May 3",
+        "B": "To request feedback about parking facilities",
+        "C": "To inform residents of an upcoming project",
+        "D": "To announce an increase in parking fees"
+      },
+      "correct_option": "C",
+      "group": "147-148"
+    },
+    {
+      "number": 148,
+      "part": 7,
+      "content": "What is suggested about High View Apartments?",
+      "options": {
+        "A": "It charges residents a monthly maintenance fee.",
+        "B": "It recently hired a new property manager.",
+        "C": "It has the parking area repaved every year.",
+        "D": "It assigns tenants specific parking spots."
+      },
+      "correct_option": "D",
+      "group": "147-148"
+    },
+    {
+      "number": 149,
+      "part": 7,
+      "content": "What most likely is Ms. Seang's job?",
+      "options": {
+        "A": "Glassmaker",
+        "B": "Art instructor",
+        "C": "Beach lifeguard",
+        "D": "Program administrator"
+      },
+      "correct_option": "B",
+      "group": "149-150"
+    },
+    {
+      "number": 150,
+      "part": 7,
+      "content": "At 11:23 A.M., what does Ms. Seang imply when she writes, \"I have plenty to go around\"?",
+      "options": {
+        "A": "She intends to create an extra-large mosaic.",
+        "B": "She has been collecting sea glass for many years.",
+        "C": "She can share her sea glass with all the workshop participants.",
+        "D": "She does not think she will use much of her sea glass."
+      },
+      "correct_option": "C",
+      "group": "149-150"
+    },
+    {
+      "number": 151,
+      "part": 7,
+      "content": "What is mentioned about Mr. Norton?",
+      "options": {
+        "A": "He will be attending a sales conference.",
+        "B": "He sent Ms. Correa an Office supply request.",
+        "C": "He wrote an article in the September newsletter.",
+        "D": "He will be moving to another company location."
+      },
+      "correct_option": "D",
+      "group": "151-152"
+    },
+    {
+      "number": 152,
+      "part": 7,
+      "content": "What does Ms. Correa ask members of the sales team to do?",
+      "options": {
+        "A": "Send her stories for a newsletter",
+        "B": "Give her names of potential new hires",
+        "C": "Inform her of plans to attend an event",
+        "D": "Help her decorate the office"
+      },
+      "correct_option": "C",
+      "group": "151-152"
+    },
+    {
+      "number": 153,
+      "part": 7,
+      "content": "What is the purpose of the article?",
+      "options": {
+        "A": "To report on beach conditions",
+        "B": "To announce a business reopening",
+        "C": "To promote a movie premiere",
+        "D": "To advertise a new restaurant"
+      },
+      "correct_option": "B",
+      "group": "153-154"
+    },
+    {
+      "number": 154,
+      "part": 7,
+      "content": "Who is Ms. Flanagan?",
+      "options": {
+        "A": "A town council member",
+        "B": "An event coordinator",
+        "C": "Ms. Lafferty's business partner",
+        "D": "The writer of the article"
+      },
+      "correct_option": "C",
+      "group": "153-154"
+    },
+    {
+      "number": 155,
+      "part": 7,
+      "content": "What is the purpose of the e-mail?",
+      "options": {
+        "A": "To request payment",
+        "B": "To provide operating instructions",
+        "C": "To advertise a new product",
+        "D": "To offer a substitute item"
+      },
+      "correct_option": "D",
+      "group": "155-157"
+    },
+    {
+      "number": 156,
+      "part": 7,
+      "content": "What is mentioned about the Belter BTR-1483 telescope?",
+      "options": {
+        "A": "It can only be ordered online.",
+        "B": "It will ship directly from the manufacturer.",
+        "C": "It includes a protective case.",
+        "D": "It is the most expensive telescope of its type."
+      },
+      "correct_option": "C",
+      "group": "155-157"
+    },
+    {
+      "number": 157,
+      "part": 7,
+      "content": "In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong?\"You can see a full list of specifications on our Web site.\"",
+      "options": {
+        "A": "[1]",
+        "B": "[2]",
+        "C": "[3]",
+        "D": "[4]"
+      },
+      "correct_option": "B",
+      "group": "155-157"
+    },
+    {
+      "number": 158,
+      "part": 7,
+      "content": "What is one purpose of the e-mail?",
+      "options": {
+        "A": "To explain how to use a software program",
+        "B": "To request Ms. Myo's assistance with a project",
+        "C": "To introduce a new staff member",
+        "D": "To indicate that Mr. Delpit is out of the office"
+      },
+      "correct_option": "D",
+      "group": "158-160"
+    },
+    {
+      "number": 159,
+      "part": 7,
+      "content": "What will happen on April 2?",
+      "options": {
+        "A": "A job opening will be filled.",
+        "B": "A product will be launched.",
+        "C": "A client meeting will take place.",
+        "D": "A Web site redesign will begin."
+      },
+      "correct_option": "B",
+      "group": "158-160"
+    },
+    {
+      "number": 160,
+      "part": 7,
+      "content": "How can people subscribe to a newsletter?",
+      "options": {
+        "A": "By calling Ms. Viswan",
+        "B": "By replying to Mr. Delpit's e-mail",
+        "C": "By visiting Hamerkoptech's Web site",
+        "D": "By contacting the customer service department"
+      },
+      "correct_option": "C",
+      "group": "158-160"
+    },
+    {
+      "number": 161,
+      "part": 7,
+      "content": "What is one purpose of the article?",
+      "options": {
+        "A": "To discuss a cooking technique",
+        "B": "To report on a corporate merger",
+        "C": "To announce a new product line",
+        "D": "To introduce a recently hired executive"
+      },
+      "correct_option": "C",
+      "group": "161-163"
+    },
+    {
+      "number": 162,
+      "part": 7,
+      "content": "The word \"just\" in paragraph 1, is closest in meaning to",
+      "options": {
+        "A": "recently",
+        "B": "exactly",
+        "C": "slightly",
+        "D": "only"
+      },
+      "correct_option": "D",
+      "group": "161-163"
+    },
+    {
+      "number": 163,
+      "part": 7,
+      "content": "What does Ms. Martens suggest about flash-frozen food?",
+      "options": {
+        "A": "It is less expensive than fresh food.",
+        "B": "It is as nutritious as fresh food.",
+        "C": "It is as easy to ship as fresh food.",
+        "D": "It is less flavorful than fresh food."
+      },
+      "correct_option": "B",
+      "group": "161-163"
+    },
+    {
+      "number": 164,
+      "part": 7,
+      "content": "According to the advertisement, who most likely is Ms. Navani?",
+      "options": {
+        "A": "A Karning Creative Designs client",
+        "B": "A business owner",
+        "C": "A photographer",
+        "D": "A real estate agent"
+      },
+      "correct_option": "B",
+      "group": "164-167"
+    },
+    {
+      "number": 165,
+      "part": 7,
+      "content": "What is indicated about Karning Creative Designs?",
+      "options": {
+        "A": "Its primary focus is Web design.",
+        "B": "It initially employed two people.",
+        "C": "It was founded by Mr. Tomassin.",
+        "D": "Its staff are permitted to work from home."
+      },
+      "correct_option": "B",
+      "group": "164-167"
+    },
+    {
+      "number": 166,
+      "part": 7,
+      "content": "What is required of job applicants?",
+      "options": {
+        "A": "Skill in working with others",
+        "B": "Previous design experience",
+        "C": "A willingness to work on weekends",
+        "D": "An ability to use certain software applications"
+      },
+      "correct_option": "A",
+      "group": "164-167"
+    },
+    {
+      "number": 167,
+      "part": 7,
+      "content": "What will happen on March 31?",
+      "options": {
+        "A": "A project will begin.",
+        "B": "A deadline will occur.",
+        "C": "A graphic designer will relocate.",
+        "D": "An application form will be made available."
+      },
+      "correct_option": "B",
+      "group": "164-167"
+    },
+    {
+      "number": 168,
+      "part": 7,
+      "content": "What does the article mention about Marco's Italian Restaurant?",
+      "options": {
+        "A": "It is the oldest restaurant in New Haven.",
+        "B": "It is looking for a chef who can cook traditional dishes.",
+        "C": "It needed major renovations.",
+        "D": "It opened in a new location."
+      },
+      "correct_option": "C",
+      "group": "168-171"
+    },
+    {
+      "number": 169,
+      "part": 7,
+      "content": "What is indicated about Marco's Italian Market?",
+      "options": {
+        "A": "It supplies ingredients to Marco's Italian Restaurant.",
+        "B": "It occasionally hires temporary workers.",
+        "C": "It is scheduled to close in three months.",
+        "D": "It is located next door to Marco's Italian Restaurant."
+      },
+      "correct_option": "B",
+      "group": "168-171"
+    },
+    {
+      "number": 170,
+      "part": 7,
+      "content": "What will happen during the event on June 25?",
+      "options": {
+        "A": "The restaurant will reduce its menu prices.",
+        "B": "The restaurant will offer special menu items.",
+        "C": "Mr. Marco will celebrate his retirement.",
+        "D": "The New Haven business community will honor Mr. Marco."
+      },
+      "correct_option": "B",
+      "group": "168-171"
+    },
+    {
+      "number": 171,
+      "part": 7,
+      "content": "In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong?\"During repairs, some additional dining space was added.\"",
+      "options": {
+        "A": "[1]",
+        "B": "[2]",
+        "C": "[3]",
+        "D": "[4]"
+      },
+      "correct_option": "A",
+      "group": "168-171"
+    },
+    {
+      "number": 172,
+      "part": 7,
+      "content": "Why did Ms. Barry begin an online chat with Mr. Kubelski?",
+      "options": {
+        "A": "To refer him to a different department",
+        "B": "To decline an invitation",
+        "C": "To issue an apology",
+        "D": "To ask for clarification about a request"
+      },
+      "correct_option": "D",
+      "group": "172-175"
+    },
+    {
+      "number": 173,
+      "part": 7,
+      "content": "Who will receive an e-mail from Mr. Kubelski?",
+      "options": {
+        "A": "Account holders in one age-group",
+        "B": "Data analysis team members",
+        "C": "Financial planners",
+        "D": "All Mr. Kubelski's clients"
+      },
+      "correct_option": "A",
+      "group": "172-175"
+    },
+    {
+      "number": 174,
+      "part": 7,
+      "content": "What does Ms. Choi offer to do?",
+      "options": {
+        "A": "Write an e-mail",
+        "B": "Make a change to a form",
+        "C": "Open an account",
+        "D": "Revise a policy"
+      },
+      "correct_option": "B",
+      "group": "172-175"
+    },
+    {
+      "number": 175,
+      "part": 7,
+      "content": "At 10:22 A.M., what does Ms. Barry most likely mean when she writes, \"There are several projects ahead of yours\"?",
+      "options": {
+        "A": "Ms. Barry will move Mr. Kubelski's request to the end of the queue.",
+        "B": "Ms. Barry will not be able to send out the invitations for Mr. Kubelski.",
+        "C": "Mr. Kubelski's request will not be the first job Ms. Barry completes.",
+        "D": "Mr. Kubelski will need to assist with other projects first."
+      },
+      "correct_option": "C",
+      "group": "172-175"
+    },
+    {
+      "number": 176,
+      "part": 7,
+      "content": "According to the article, what is one way that food truck owners traditionally attract customers?",
+      "options": {
+        "A": "By word of mouth",
+        "B": "From highway billboards",
+        "C": "Through newspaper advertisements",
+        "D": "From signs at food festivals"
+      },
+      "correct_option": "A",
+      "group": "176-180"
+    },
+    {
+      "number": 177,
+      "part": 7,
+      "content": "According to the article, what information does not need to appear on the Home page?",
+      "options": {
+        "A": "Truck locations",
+        "B": "Hours of operation",
+        "C": "Company name",
+        "D": "Seasonal food items"
+      },
+      "correct_option": "D",
+      "group": "176-180"
+    },
+    {
+      "number": 178,
+      "part": 7,
+      "content": "In what field does Mr. Abruzzo most likely work?",
+      "options": {
+        "A": "Market research",
+        "B": "Catering",
+        "C": "Web design",
+        "D": "Package delivery"
+      },
+      "correct_option": "C",
+      "group": "176-180"
+    },
+    {
+      "number": 179,
+      "part": 7,
+      "content": "In which section of the Web site will information most likely be added?",
+      "options": {
+        "A": "The Home page",
+        "B": "The Food Menu page",
+        "C": "The About Us page",
+        "D": "The News page"
+      },
+      "correct_option": "D",
+      "group": "176-180"
+    },
+    {
+      "number": 180,
+      "part": 7,
+      "content": "According to the e-mail, when will the Web site launch?",
+      "options": {
+        "A": "On March 28",
+        "B": "On March 29",
+        "C": "On April 5",
+        "D": "On April 15"
+      },
+      "correct_option": "C",
+      "group": "176-180"
+    },
+    {
+      "number": 181,
+      "part": 7,
+      "content": "What is indicated about the Net Zero Initiative?",
+      "options": {
+        "A": "It is being funded by the Red Hills Business Association.",
+        "B": "It was inspired by similar initiatives in other cities.",
+        "C": "It will use geothermal energy to power a city.",
+        "D": "It will change the way an institution heats its buildings."
+      },
+      "correct_option": "D",
+      "group": "181-185"
+    },
+    {
+      "number": 182,
+      "part": 7,
+      "content": "In the e-mail, the word \"conduct\" in paragraph 2, line 1, is closest in meaning to",
+      "options": {
+        "A": "behave",
+        "B": "accompany",
+        "C": "transmit",
+        "D": "carry out"
+      },
+      "correct_option": "D",
+      "group": "181-185"
+    },
+    {
+      "number": 183,
+      "part": 7,
+      "content": "What can be concluded about the Red Hills Business District?",
+      "options": {
+        "A": "It is located near a university campus.",
+        "B": "It hosts an arts festival every July.",
+        "C": "It includes the Oak Street Apartments.",
+        "D": "It is home to the offices of the Daily Gazette."
+      },
+      "correct_option": "A",
+      "group": "181-185"
+    },
+    {
+      "number": 184,
+      "part": 7,
+      "content": "Why most likely did the Red Hills Business Association change the dates of its concert series?",
+      "options": {
+        "A": "To take advantage of a new power source",
+        "B": "To accommodate students' schedules",
+        "C": "To avoid noise from nearby construction",
+        "D": "To prevent a conflict with a similar event"
+      },
+      "correct_option": "C",
+      "group": "181-185"
+    },
+    {
+      "number": 185,
+      "part": 7,
+      "content": "What is mentioned in the press release about the Cultural Center?",
+      "options": {
+        "A": "It will provide lunch for musicians.",
+        "B": "It will have artwork for sale on its property.",
+        "C": "It will offer arts-and-crafts workshops.",
+        "D": "It will provide the stage for performers."
+      },
+      "correct_option": "B",
+      "group": "181-185"
+    },
+    {
+      "number": 186,
+      "part": 7,
+      "content": "According to the advertisement, what is one type of work performed by Lawal Home Service?",
+      "options": {
+        "A": "Planting trees",
+        "B": "Repairing gutters",
+        "C": "Building home additions",
+        "D": "Replacing heating systems"
+      },
+      "correct_option": "B",
+      "group": "186-190"
+    },
+    {
+      "number": 187,
+      "part": 7,
+      "content": "What does Mr. Gerson indicate on the form about his roof?",
+      "options": {
+        "A": "It has developed a leak.",
+        "B": "It was recently replaced.",
+        "C": "It was not expensive to install.",
+        "D": "It is under warranty for 30 years."
+      },
+      "correct_option": "A",
+      "group": "186-190"
+    },
+    {
+      "number": 188,
+      "part": 7,
+      "content": "When did Lawal Home Service inspect Mr. Gerson's roof?",
+      "options": {
+        "A": "On December 12",
+        "B": "On December 13",
+        "C": "On December 19",
+        "D": "On December 20"
+      },
+      "correct_option": "B",
+      "group": "186-190"
+    },
+    {
+      "number": 189,
+      "part": 7,
+      "content": "Who most likely is Ms. Perez?",
+      "options": {
+        "A": "A project supervisor",
+        "B": "A roofing estimator",
+        "C": "An interior decorator",
+        "D": "A booking agent"
+      },
+      "correct_option": "A",
+      "group": "186-190"
+    },
+    {
+      "number": 190,
+      "part": 7,
+      "content": "According to the review, what surprised Mr. Gerson about the crew from Lawal Home Service?",
+      "options": {
+        "A": "The price they charged",
+        "B": "The warranty they offered",
+        "C": "The quality of their materials",
+        "D": "The tools they used for a job"
+      },
+      "correct_option": "D",
+      "group": "186-190"
+    },
+    {
+      "number": 191,
+      "part": 7,
+      "content": "What is one service that Darboury Company most likely provides?",
+      "options": {
+        "A": "Travel booking",
+        "B": "Textbook publishing",
+        "C": "Flower delivery",
+        "D": "Graphic design"
+      },
+      "correct_option": "D",
+      "group": "191-195"
+    },
+    {
+      "number": 192,
+      "part": 7,
+      "content": "What sample was delayed?",
+      "options": {
+        "A": "Great Thoughts",
+        "B": "World Suitcase",
+        "C": "Lavender Bouquet",
+        "D": "Sail Away"
+      },
+      "correct_option": "B",
+      "group": "191-195"
+    },
+    {
+      "number": 193,
+      "part": 7,
+      "content": "When is the deadline for Ms. Pereira to approve samples?",
+      "options": {
+        "A": "May 25",
+        "B": "June 11",
+        "C": "July 20",
+        "D": "August 1"
+      },
+      "correct_option": "B",
+      "group": "191-195"
+    },
+    {
+      "number": 194,
+      "part": 7,
+      "content": "What does the form indicate about the Bun Bun Books order?",
+      "options": {
+        "A": "It will include a display stand.",
+        "B": "It will ship overnight.",
+        "C": "It will be paid upon delivery.",
+        "D": "It will arrive late."
+      },
+      "correct_option": "A",
+      "group": "191-195"
+    },
+    {
+      "number": 195,
+      "part": 7,
+      "content": "What is the background color on the cover of item N3-GT?",
+      "options": {
+        "A": "Blue",
+        "B": "Black",
+        "C": "Yellow",
+        "D": "White"
+      },
+      "correct_option": "A",
+      "group": "191-195"
+    },
+    {
+      "number": 196,
+      "part": 7,
+      "content": "What is the purpose of the email?",
+      "options": {
+        "A": "To share a list of job candidates",
+        "B": "To ask for opinions from managers",
+        "C": "To summarize a managers' meeting",
+        "D": "To recognize an outstanding employee"
+      },
+      "correct_option": "B",
+      "group": "196-200"
+    },
+    {
+      "number": 197,
+      "part": 7,
+      "content": "According to the email, who identified a technical problem?",
+      "options": {
+        "A": "Mr. Salehi",
+        "B": "Ms. Almahdi",
+        "C": "Mr. Rhodes",
+        "D": "Ms. Black"
+      },
+      "correct_option": "A",
+      "group": "196-200"
+    },
+    {
+      "number": 198,
+      "part": 7,
+      "content": "What can be concluded about Mr. Riggs?",
+      "options": {
+        "A": "His previous vehicle was an Excelera truck.",
+        "B": "He is a neighbor of Ms. Boyd's.",
+        "C": "He has purchased a vehicle from Wilson Autos in the past.",
+        "D": "He negotiated with Ms. Black for a lower price."
+      },
+      "correct_option": "D",
+      "group": "196-200"
+    },
+    {
+      "number": 199,
+      "part": 7,
+      "content": "What is indicated in the notice about Ms. Boyd?",
+      "options": {
+        "A": "She eats regularly at Alonzo's Restaurant.",
+        "B": "She manages social media sites for Wilson Autos.",
+        "C": "She is responsible for an increase in customer feedback.",
+        "D": "She recently completed a sales training course."
+      },
+      "correct_option": "C",
+      "group": "196-200"
+    },
+    {
+      "number": 200,
+      "part": 7,
+      "content": "What is most likely true about Ms. Boyd?",
+      "options": {
+        "A": "She received votes from at least three managers.",
+        "B": "She was the top salesperson in August.",
+        "C": "She has years of experience in the auto industry.",
+        "D": "She was hired by Wilson Autos in June."
+      },
+      "correct_option": "A",
+      "group": "196-200"
+    }
+  ],
+  "groups": {
+    "1-1": {
+      "part": 1,
+      "title": "Questions 1–1",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-1-1.png",
+      "source_images": [
+        "listening-image2.png"
+      ]
+    },
+    "2-2": {
+      "part": 1,
+      "title": "Questions 2–2",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-2-2.png",
+      "source_images": [
+        "listening-image3.png"
+      ]
+    },
+    "3-3": {
+      "part": 1,
+      "title": "Questions 3–3",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-3-3.png",
+      "source_images": [
+        "listening-image4.png"
+      ]
+    },
+    "4-4": {
+      "part": 1,
+      "title": "Questions 4–4",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-4-4.png",
+      "source_images": [
+        "listening-image5.png"
+      ]
+    },
+    "5-5": {
+      "part": 1,
+      "title": "Questions 5–5",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-5-5.png",
+      "source_images": [
+        "listening-image6.png"
+      ]
+    },
+    "6-6": {
+      "part": 1,
+      "title": "Questions 6–6",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-6-6.png",
+      "source_images": [
+        "listening-image7.png"
+      ]
+    },
+    "32-34": {
+      "part": 3,
+      "title": "Questions 32–34",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "35-37": {
+      "part": 3,
+      "title": "Questions 35–37",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "38-40": {
+      "part": 3,
+      "title": "Questions 38–40",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "41-43": {
+      "part": 3,
+      "title": "Questions 41–43",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "44-46": {
+      "part": 3,
+      "title": "Questions 44–46",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "47-49": {
+      "part": 3,
+      "title": "Questions 47–49",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "50-52": {
+      "part": 3,
+      "title": "Questions 50–52",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "53-55": {
+      "part": 3,
+      "title": "Questions 53–55",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "56-58": {
+      "part": 3,
+      "title": "Questions 56–58",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "59-61": {
+      "part": 3,
+      "title": "Questions 59–61",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "62-64": {
+      "part": 3,
+      "title": "Questions 62–64",
+      "passage": "Day\nTime\nActivity\nTuesday\nNoon\nFacility tour\nWednesday\n8:00 A.M.\nMeeting with Chicago staff\nThursday\n2:00 P.M.\nShareholder presentation\nFriday\n4:45 P.M.\nReturn flight",
+      "media_path": null,
+      "source_images": []
+    },
+    "65-67": {
+      "part": 3,
+      "title": "Questions 65–67",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-65-67.png",
+      "source_images": [
+        "listening-image8.png"
+      ]
+    },
+    "68-70": {
+      "part": 3,
+      "title": "Questions 68–70",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-68-70.png",
+      "source_images": [
+        "listening-image9.png"
+      ]
+    },
+    "71-73": {
+      "part": 4,
+      "title": "Questions 71–73",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "74-76": {
+      "part": 4,
+      "title": "Questions 74–76",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "77-79": {
+      "part": 4,
+      "title": "Questions 77–79",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "80-82": {
+      "part": 4,
+      "title": "Questions 80–82",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "83-85": {
+      "part": 4,
+      "title": "Questions 83–85",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "86-88": {
+      "part": 4,
+      "title": "Questions 86–88",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "89-91": {
+      "part": 4,
+      "title": "Questions 89–91",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "92-94": {
+      "part": 4,
+      "title": "Questions 92–94",
+      "passage": "",
+      "media_path": null,
+      "source_images": []
+    },
+    "95-97": {
+      "part": 4,
+      "title": "Questions 95–97",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-95-97.png",
+      "source_images": [
+        "listening-image10.png"
+      ]
+    },
+    "98-100": {
+      "part": 4,
+      "title": "Questions 98–100",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-98-100.png",
+      "source_images": [
+        "listening-image11.png"
+      ]
+    },
+    "131-134": {
+      "part": 6,
+      "title": "Questions 131-134 refer to the following flyer.",
+      "passage": "[FLYER] Riessler Landscaping\nLook to Riessler Landscaping for your Garden Needs\nRiessler Landscaping has everything you need to create your dream garden. We will listen to your ideas and offer suggestions that match your gardening desires. ------- [131]. The nursery here at Riessler Landscaping includes plants of many varieties and sizes that burst with eye-catching colors year-round. You are guaranteed to find something that will add ------- [132] to your garden. We are ------- [133] equipped to construct small ponds or other water features. And as our name suggests, we can take on more ambitious landscaping projects—whatever you need! With more than 40 years in the landscape-design business, ------- [134] expertise is unmatched.",
+      "media_path": null,
+      "source_images": []
+    },
+    "135-138": {
+      "part": 6,
+      "title": "Questions 135-138 refer to the following letter.",
+      "passage": "10 JanuaryCindy Mulligan88 Manchester RoadHARROGATEHG82 2MJDear Ms. Mulligan,\nWe are delighted to celebrate your 30th anniversary with Brandrix Distribution Centre. ------- [135]. Your dedication, loyalty, and hard work have contributed greatly to our success over the years. We appreciate your commitment to excellence. Over the years, you ------- [136] great initiative, creativity, and leadership.You will ------- [137] be receiving a commemorative plaque by post. We hope this token of our gratitude reminds you how much you mean to us.Congratulations on reaching this ------- [138]. Thank you for being part of our Brandrix family.Sincerely,Lance Powar, Vice President of Human ResourcesBrandrix Distribution Centre",
+      "media_path": null,
+      "source_images": []
+    },
+    "139-142": {
+      "part": 6,
+      "title": "Questions 139-142 refer to the following e-mail.",
+      "passage": "To: Kay Berman <kberman@xmail.com>From: Ali Chaleby <achaleby@ralenciadesign.com>Date: August 21Subject: Plans for living roomAttachment: Samples\nDear Ms. Berman,My design team is in the process of ------- [139] the plans for your living room. Based on our last conversation, I have chosen different paints for the walls and borders. Please review the attached file and decide whether you like those new ------- [140]. If not, it is not too late to make a change. ------- [141]. Your review will help us refine the design before we start.Please let ------- [142] know if you have any questions. I look forward to hearing from you.Kind regards,Ali Chaleby, Ralencia Design",
+      "media_path": null,
+      "source_images": []
+    },
+    "143-146": {
+      "part": 6,
+      "title": "Questions 143-146 refer to the following e-mail.",
+      "passage": "To: Marsha Zalen <mzalen@mansfield.com>From: Kaymar PCP <info@kaymarpcp.com>Date: September 8Subject: Your recent office visit\nDear Ms. Zalen,Thank you for your recent visit to Kaymar Primary Care Practice. We hope you found our services ------- [143], and we welcome suggestions for improvement.We have posted a ------- [144] of your consultation on our portal. Please take a moment to go through it and let us know if you have any questions.As a reminder, you can log in to the portal for various activities. ------- [145], you can make appointments and payments, view your medical history, review lab results, and request medication refills. ------- [146]. Rest assured that your personal information is safe and secure.We thank you for your business and look forward to serving you again.Kaymar Primary Care Practice",
+      "media_path": null,
+      "source_images": []
+    },
+    "147-148": {
+      "part": 7,
+      "title": "Questions 147-148 refer to the following notice.",
+      "passage": "Dear High View Apartments Resident,Riverside Paving Company is coming to High View Apartments on May 3 and 4 to resurface the parking area. All vehicles must be removed by 8 A.M. on May 3 for the work to commence. Residents may use the parking area again starting on May 5 at 8 A.M. We realize that trying to find another place to park is inconvenient, but it is necessary for the job to be completed in the two days scheduled. Note that all parking spaces will be widened, and some spaces could be moved during the work. You will receive an e-mail if your parking space is moved more than 20 meters from your previous one.Thank you for your cooperation,Judith Alvarez, Property Manager",
+      "media_path": null,
+      "source_images": []
+    },
+    "149-150": {
+      "part": 7,
+      "title": "Questions 149-150 refer to the following text-message chain.",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-149-150.png",
+      "source_images": [
+        "reading-image1.png"
+      ]
+    },
+    "151-152": {
+      "part": 7,
+      "title": "Questions 151-152 refer to the following e-mail.",
+      "passage": "To: Sales TeamFrom: Laura Correa\nDate: 5 OctoberSubject: Updates\nDear Team,As announced in the Brighter Sails September newsletter, our performance has been consistently strong this year. This is an accomplishment we can all be proud of. Please take a moment to congratulate each other. We will continue to dream up new and exciting plans for the future!\nIn other news, Jasen Norton will transfer to our Kingston headquarters next month. We are sad to lose Mr. Norton, but we gratefully acknowledge his excellent work and wish him continued success in his new role.\nThere will be a farewell luncheon for Mr. Norton on 28 October at 1:00 PM. in the second-floor conference room. Bring your good cheer and perhaps a Story to share. The company will supply lunch, a cake, and decorations. Le me know by 12 October whether you will be able to attend.Sincerely,Laura Correa, Sales Manager\nBrighter Sails Ltd.",
+      "media_path": null,
+      "source_images": []
+    },
+    "153-154": {
+      "part": 7,
+      "title": "Questions 153-154 refer to the following article.",
+      "passage": "Refurbished Theater Gives Town a Boost\nBEACHVILLE (February 24)—Beachville residents and tourists have a good reason to celebrate. The 40-year-old Crown Coastal Theater is scheduled to reopen in June. Many were saddened when the former theater owners decided to close the venue over a year ago, citing the cost of needed renovations. Fortunately, the theater has new owners who have spent the last year updating the interior and the projection system.Christine Lafferty said that she and her childhood friend Morgan Flanagan spent plenty of time at the theater while growing up. \"Going to the movies is the thing to do on a rainy day in a seaside town. We were sorry to see it close.\" The friends, who also own the popular Blue Bay Bistro, decided to buy the theater and make the necessary repairs to keep it a thriving business. For more information about the theater and its upcoming events, visit www.crowncoastaltheater.com.",
+      "media_path": null,
+      "source_images": []
+    },
+    "155-157": {
+      "part": 7,
+      "title": "Questions 155-157 refer to the following e-mail.",
+      "passage": "To: Randi Longfellow <rlongfellow@sapphiremail.com.au>From: Deon Welman <deonwelman@skyviewscopes.com.au>Date: 27 MarchSubject: Makatasi model METX-33948\nDear Ms. Longfellow,\nThank you for ordering the Makatasi ETX-Triple Refracting Telescope, model METX-33948. Unfortunately, the item you requested is on back order. — [1] —. If you would prefer not to wait, we have a similar telescope made by another manufacturer, Belter Telescopes. Like the Makatasi model you ordered, the Belter BTR-1483 has a 120 mm aperture and a retractable lens hood. — [2] —. In addition, all Belter telescopes include a padded carrying case. The Belter BTR-1483 costs $200 less than the Makatasi METX-33948.If you wish to revise your order, simply reply to this e-mail within 48 hours or go to our Web site to chat with a representative at http://www.skyviewscopes.com.au. We will then change your order, refund $200 to your credit card, and ship your new telescope overnight at no extra charge. — [3] —. Otherwise, we will notify you when the Makatasi model METX-33948 is back in stock and provide delivery information at that point. — [4] —.\nBest regards,Deon WelmanSales Representative, Skyview Scopes",
+      "media_path": null,
+      "source_images": []
+    },
+    "158-160": {
+      "part": 7,
+      "title": "Questions 158-160 refer to the following e-mail.",
+      "passage": "To: Sun-Hi Myo <shmyo@sunmail.co.nz>From: Jan Delpit <jdelpit@hamerkoptech.co.nz>Date: 8 MarchSubject: RE: Inquiry about job opening\nHello,Thank you for your e-mail. I am currently on holiday and will return to the office on 15 March. I will respond to your message as soon as possible after I return.If you require general assistance during my absence or have questions about the open position in our sales department, please contact my assistant Sita Viswan at 04 555 0193 or sviswan@hamerkoptech.co.nz. For questions about specific Hamerkoptech software products, contact the customer service department at customerservice@hamerkoptech.co.nz.Additionally, I am happy to announce that our new graphic design software program will be released on 2 April. You can read more about the program at Hamerkoptech's newly redesigned Web site, www.hamerkoptech.co.nz. There, you may also sign up to receive our weekly newsletter by following the instructions on the home page.Sincerely,Jan Delpit",
+      "media_path": null,
+      "source_images": []
+    },
+    "161-163": {
+      "part": 7,
+      "title": "Questions 161-163 refer to the following article.",
+      "passage": "Vimalo Brands Enters a New EraBy Yvette Maurer\nVANCOUVER (2 August)—Vimalo Brands, the large consumer goods company that markets popular nutritional-support and personal-care products, including Powerburst breakfast drinks and Honeysoft soaps and lotions, will soon offer something new for its customers: frozen foods. \"Our new Nutridinna line is not just about convenience,\" CEO Danitza Martens said during a press conference earlier today. \"Frozen foods are not a new concept, but our method of flash-freezing fresh produce and meats ensures that our products retain their texture and flavour as well as their healthy vitamins and minerals. Now our customers can enjoy the convenience of frozen food without sacrificing quality.\"\nVimalo Brands has partnered with Vancouver-area farms to obtain produce and meat for the Nutridinna line. \"By keeping our operations local, we avoid shipping delays and can flash-freeze freshly harvested vegetables at their peak of ripeness,\" Martens said. \"Our customers benefit further, since our products can be kept in the freezer for up to six months.\" Nutridinna foods will be available in supermarkets beginning in November. Frozen fish and other seafood will be added early next year.",
+      "media_path": null,
+      "source_images": []
+    },
+    "164-167": {
+      "part": 7,
+      "title": "Questions 164-167 refer to the following advertisement.",
+      "passage": "Are you ready to work hard as part of a team of like-minded individuals? Are you willing to put your education, your experience, and your imagination to great use? If so, then we have the job for you. Karning Creative Designs is expanding, and with our success comes your opportunity.\nKarning Creative Designs began ten years ago as a two-person operation set up in the home of our current CEO and founder Shirin Navani. Now located in a beautiful loft in downtown Hollinson, our firm currently employs 25 full-time staff members. At Karning, we design paper-based brochures, catalogs, ads, and posters for our clients. We are currently seeking qualified designers and artists who will shine in a fast-paced, collaborative environment.\nThe ideal candidate:• Holds a degree in design, advertising, or graphic art—although several years of direct experience may substitute for a degree• Demonstrates a strong ability to work closely with colleagues• Maintains a critical eye for detail and precision• Consistently meets deadlines and can flourish under pressure\nGraphic design or related experience is a plus but not strictly necessary.\nIf you are ready to join our team, we want to meet you! Contact Salvador Tomassin at 608-555-0144 for further details. All applications must be received by March 31.",
+      "media_path": "exam-media/ets-2026-test-1/group-164-167.png",
+      "source_images": [
+        "reading-image2.png"
+      ]
+    },
+    "168-171": {
+      "part": 7,
+      "title": "Questions 168-171 refer to the following article.",
+      "passage": "NEW HAVEN (June 1)—Marco's Italian Restaurant on Frontage Road will be reopening in late June. It closed three months ago after a water leak caused extensive damage to the kitchen. A significant amount of work needed to be done in the kitchen and dining areas. — [1] —. The restaurant will accommodate larger parties when it reopens.During the past three months, many of the restaurant's employees were able to work at Marco's Italian Market, which is located on the opposite side of the street. — [2] —. \"The leak happened right before the market's busy season started,\" said Tom Marco, who owns both businesses. \"We needed to add staff there temporarily, and I was happy to keep my restaurant crew employed.\" Most of those employees have now returned to work in the restaurant. — [3] —.Mr. Marco has planned a grand reopening for June 25. Guests will enjoy live music and a new tasting menu. — [4] —. Reservations are required for the day of the celebration and can be made by calling 203-555-0124. \"We are excited to be able to prepare our traditional dishes and welcome the community back again,\" stated Mr. Marco.",
+      "media_path": null,
+      "source_images": []
+    },
+    "172-175": {
+      "part": 7,
+      "title": "Questions 172-175 refer to the following online chat discussion.",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-172-175.png",
+      "source_images": [
+        "reading-image4.png"
+      ]
+    },
+    "176-180": {
+      "part": 7,
+      "title": "Questions 176-180 refer to the following article and E-mail.",
+      "passage": "Tips for designing a Web site for a food-truck business\nOwners of food trucks move from place to place, within and between cities, as they carry out their business, so they often rely on word of mouth or social media to attract customers. As a result, they may not build a Web site of their own. But in fact, by the very nature of their business, it is crucial that food truck owners have a fixed place for the public to learn about them, order from them, contact them, etc. Furthermore, market research shows that a Web site can help build a loyal customer base. So, here are some tips for developing a great Web site for your food truck.\nThe Home page should have bold graphics with your food truck's name. The text must prominently display key information, such as your truck's locations and operating hours. Online forms with fields to fill out, such as reservation requests for special events or services, give new visitors too much visual information. They are better incorporated as links or pop-up windows.\nThe Food Menu page needs attractive, high-definition images along with vivid and precise text that describes each menu item in detail. Remember that your photos should be big enough to look appealing on larger computer monitors. The About Us page should include some text explaining your food truck's theme and concept, and some biographical data detailing your background in the food industry.\nThe News page can include text informing visitors about seasonal food items and upcoming promotions or special events such as food festivals.",
+      "media_path": "exam-media/ets-2026-test-1/group-176-180.png",
+      "source_images": [
+        "reading-image5.png"
+      ]
+    },
+    "181-185": {
+      "part": 7,
+      "title": "Questions 181-185 refer to the following e-mail and press release.",
+      "passage": "To: Manny Green <mgreen@rhba.com>From: John LaRose <jlarose@rilamore.edu>Date: May 18Subject: Drilling notice\nDear Mr. Green:As a courtesy, I am writing to you at the Red Hills Business Association, asking you to help me get the word out to your membership. It was announced in last month's Daily Gazette that Rilamore University is moving forward with its Net Zero Initiative. Within three years, we expect to have geothermal wells installed and operational for the heating and cooling of our entire campus. Limiting the institution's reliance on fossil fuels has long been a goal, and the new system is a significant step toward achieving that goal.Over the next month, we will conduct test drilling in several campus locations. If all goes according to schedule, the crew will be drilling adjacent to the Red Hills Business District and Oak Street Apartments starting Wednesday, June 5. We want to tell business owners and residents near the campus to expect a higher-than-usual noise level during the two weeks we estimate it will take to complete the work. The work hours for the drilling crew are 10 A.M. to 3 P.M. each day, Monday through Friday.We apologize in advance for the inconvenience this may cause to our neighbors. Any questions or concerns should be directed to me at 813-555-0123.John LaRoseCommunity Liaison, Rilamore University Office of Communications\nFOR IMMEDIATE RELEASEContact: Manny Green, mgreen@rhba.com\nRED HILLS (May 25)—The Red Hills Business Association is shifting the dates of its much-anticipated Lunch Hour Concert Series. Normally presented each Thursday in June, the four free concerts will instead take place each Thursday in July. The lineup of artists remains unchanged—the Jaystone Jazz Trio will open the series on July 4, followed on successive Thursdays by Joss and the Jaybirds, Ray Starform, and the Barklay Bass Quintet.As usual, all three blocks of Oak Street will be closed to traffic, restaurants will serve lunch at outdoor tables, and local arts-and-crafts vendors will display their work on the lawn of the Cultural Center. It is a beautiful celebration in the heart of a popular Red Hills neighborhood. We hope to see you there!",
+      "media_path": null,
+      "source_images": []
+    },
+    "186-190": {
+      "part": 7,
+      "title": "Questions 186-190 refer to the following advertisement, form, and review.",
+      "passage": "Lawal Home Service: Serving Southern California for over 40 years\nLawal Home Service provides roofing and solar solutions for Southern California residents in Inglewood and the surrounding areas. In addition to roof replacement, we offer a wide array of services, from attic insulation and gutter restoration to fixing leaks and installing solar panels.\nLawal Home Service prides itself on transparent communication and attention to detail. Our project supervisors are always on-site to answer client questions, provide updates, and ensure a safe and clean worksite. To request a free roofing diagnosis, visit www.lawalhomeservice.com or call our booking agent at 310-555-0108.",
+      "media_path": "exam-media/ets-2026-test-1/group-186-190.png",
+      "source_images": [
+        "reading-image6.png",
+        "reading-image7.png"
+      ]
+    },
+    "191-195": {
+      "part": 7,
+      "title": "Questions 191-195 refer to the following e-mails and form.",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-191-195.png",
+      "source_images": [
+        "reading-image8.png",
+        "reading-image9.png",
+        "reading-image10.png"
+      ]
+    },
+    "196-200": {
+      "part": 7,
+      "title": "Questions 196-200 refer to the following email, review, and notice.",
+      "passage": "",
+      "media_path": "exam-media/ets-2026-test-1/group-196-200.png",
+      "source_images": [
+        "reading-image11.png",
+        "reading-image12.png",
+        "reading-image13.png"
+      ]
+    }
+  },
+  "missing_audio": true
+}
