@@ -66,9 +66,11 @@ class ExamPreviewTest extends TestCase
         $this->actingAs($admin)->get($url)->assertInertia(fn (Assert $page) => $page
             ->has('question_index', 4)->has('questions', 3)->where('active_part', '3')->missing('questions.0.group')->missing('question_index.0.content'));
         $this->getJson($url.'/part/5')->assertOk()->assertJsonCount(1, 'questions')->assertJsonPath('questions.0.id', $reading->id);
+        $this->getJson($url.'/preload')->assertOk()->assertJsonCount(4, 'questions')->assertJsonMissingPath('questions.0.group');
         $this->get($url.'?part=5')->assertInertia(fn (Assert $page) => $page->where('active_part', '5')->has('questions', 1));
         $this->getJson($url.'/part/8')->assertNotFound();
         $this->actingAs(User::factory()->create())->getJson($url.'/part/5')->assertForbidden();
+        $this->getJson($url.'/preload')->assertForbidden();
     }
 
     public function test_image_upload_can_be_previewed_and_saved_without_changing_other_material(): void

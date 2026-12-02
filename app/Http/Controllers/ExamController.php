@@ -43,11 +43,12 @@ return $data;
         return back()->with('success', 'Đã tạo đề nháp.');
     }
 
-    private function previewQuestions(Exam $exam, string $part)
+    private function previewQuestions(Exam $exam, ?string $part)
     {
         return $exam->questions()->with('group:id,passage,media_path')
-            ->when($exam->exam_track === 'toeic', fn ($query) => $query->where('questions.part', (int) $part),
-                fn ($query) => $part === 'general' ? $query->whereNull('skill') : $query->where('skill', $part))
+            ->when($part !== null, fn ($query) => $exam->exam_track === 'toeic'
+                ? $query->where('questions.part', (int) $part)
+                : ($part === 'general' ? $query->whereNull('skill') : $query->where('skill', $part)))
             ->get()->map(fn ($question) => $question->only(['id', 'part', 'skill', 'kind', 'content', 'options', 'correct_option', 'explanation', 'question_group_id']) + [
                 'passage' => $question->group?->passage, 'media_path' => $question->group?->media_path,
             ]);
@@ -74,6 +75,13 @@ return $data;
         abort_unless(in_array($part, $exam->exam_track === 'toeic' ? array_map('strval', range(1, 7)) : ['listening', 'reading', 'writing', 'speaking', 'general'], true), 404);
 
         return response()->json(['questions' => $this->previewQuestions($exam, $part)]);
+    }
+
+    public function preloadPreview(Exam $exam)
+    {
+        $this->owner($exam);
+
+        return response()->json(['questions' => $this->previewQuestions($exam, null)]);
     }
 
     public function updateQuestion(Request $request, Exam $exam, Question $question)

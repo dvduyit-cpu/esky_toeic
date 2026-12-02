@@ -1,4 +1,5 @@
 <script setup>
+import AppFooter from '../Components/AppFooter.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppIcon from '../Components/AppIcon.vue';
 import BrandIdentity from '../Components/BrandIdentity.vue';
@@ -21,6 +22,6 @@ const details = {
    <section id="exam-options" class="student-exam-options" aria-labelledby="options-heading"><div class="student-section-heading"><div><div class="eyebrow">BẮT ĐẦU TẠI ĐÂY</div><h2 id="options-heading">Bạn muốn tham gia phần thi nào?</h2></div><span>Mỗi phần thi sử dụng tài khoản được cấp riêng.</span></div><div class="student-module-grid"><Link v-for="(module,index) in page.props.modules" :key="module.slug" :href="`/exam/${module.slug}/login`" class="student-module-card" :class="'module-'+module.slug" :style="{'--card-order':index}"><div class="module-card-top"><span class="module-symbol"><AppIcon :name="details[module.slug].icon" :size="30"/></span><span class="module-number">{{details[module.slug].number}}</span></div><div class="module-eyebrow">{{details[module.slug].eyebrow}}</div><h3>{{module.name}}</h3><p>{{details[module.slug].headline}}</p><div class="module-tags"><span v-for="tag in details[module.slug].tags" :key="tag">{{tag}}</span></div><small>{{details[module.slug].note}}</small><div class="module-card-action"><span>Đăng nhập thi</span><span class="module-action-icon"><AppIcon name="arrow" :size="19"/></span></div></Link></div></section>
    <section class="student-start-guide" aria-label="Các bước tham gia thi"><div v-for="(step,index) in [{title:'Chọn phần thi',text:'TOEIC, VSTEP hoặc môn học.'},{title:'Đăng nhập tài khoản',text:'Dùng tài khoản được cấp cho phần thi.'},{title:'Kiểm tra và bắt đầu',text:'Xem ngày, ca thi và số lượt của bạn.'}]" :key="step.title"><span>{{index+1}}</span><p><strong>{{step.title}}</strong><small>{{step.text}}</small></p><AppIcon v-if="index<2" name="arrow" :size="18"/></div></section>
   </main>
-  <footer class="student-public-footer"><span>{{page.props.branding.footer_text}}</span><span>{{page.props.branding.footer_note}}</span></footer>
+  <AppFooter class="student-public-footer"/>
  </div>
 </template>

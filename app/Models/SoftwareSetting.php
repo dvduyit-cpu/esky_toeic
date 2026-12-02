@@ -17,7 +17,7 @@ class SoftwareSetting extends Model
     {
         return [
             'software_name' => 'E-SKY EXAM', 'tagline' => 'HỆ THỐNG KHẢO THÍ', 'organization_name' => '',
-            'footer_text' => 'E-SKY EXAM · Nền tảng khảo thí', 'footer_note' => 'TOEIC · VSTEP · Thi kết thúc môn',
+            'footer_text' => '© 2026 E-sky center exam v1.0.0 | Phát triển bởi Đặng Việt Duy', 'footer_note' => '',
             'login_heading' => "Mỗi ngày học.\nMột bước tiến.\nCùng chinh phục mục tiêu.",
             'login_description' => 'Không gian chung để quản lý học liệu, xây dựng ngân hàng câu hỏi và chuẩn bị cho những kỳ thi.',
             'support_email' => '', 'primary_color' => '#2563eb', 'background_color' => '#E5EAF0', 'menu_color' => '#E0E7EF', 'font_family' => 'system', 'font_size' => 15, 'corner_radius' => 10, 'logo_path' => null,

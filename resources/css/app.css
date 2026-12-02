@@ -632,3 +632,7 @@ body:has(.admin-exam-preview){overflow:hidden}
 .exam-workspace .listening-row .reading-passage-body>audio{width:320px;max-width:100%;flex-shrink:0}
 @media(max-width:1150px) and (min-width:901px){.exam-workspace .exam-columns{grid-template-columns:minmax(0,1fr) 220px}.exam-workspace .listening-row>.reading-answer-panel{gap:10px}}
 @media(max-width:760px){.exam-workspace .listening-row>.reading-answer-panel{grid-template-columns:repeat(3,minmax(210px,1fr));overflow-x:auto;padding:6px 3px 12px;scroll-snap-type:x proximity}.exam-workspace .listening-row .question-card{scroll-snap-align:start}.exam-workspace .listening-row .reading-passage-body{flex-wrap:wrap}}
+
+:is(.page-footer,.candidate-footer,.login-footer,.student-public-footer){text-transform:none;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere}
+:is(.page-footer,.student-public-footer){justify-content:center;text-align:center}
+.student-welcome .student-public-footer>span:last-child{display:block}

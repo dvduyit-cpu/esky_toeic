@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, onDeactivated } from 'vue';
 import QuestionImage from './QuestionImage.vue';
 import RichContent from './RichContent.vue';
 import RecordingAnswer from './RecordingAnswer.vue';
@@ -8,12 +8,14 @@ import { groupQuestions, mediaUrl } from '../exam-paper';
 const props = defineProps({ section:Object, track:String, disabled:Boolean, currentQuestion:Number, watermark:String, recordingBase:String, editable:Boolean });
 const answers = defineModel({type:Object,default:()=>({})});
 const emit = defineEmits(['busy','edit']);
+const paperRoot = ref(null);
+onDeactivated(() => paperRoot.value?.querySelectorAll('audio').forEach(audio => audio.pause()));
 const groups = computed(() => props.section ? groupQuestions(props.section.questions, props.track) : []);
 const isListening = computed(() => props.track === 'toeic' && Number(props.section?.key) <= 4);
 const answeredCount = computed(() => props.section?.questions.filter(question => answers.value[question.id]).length || 0);
 </script>
 <template>
-   <section v-if="section" :key="section.key" :aria-label="section.label">
+   <section v-if="section" ref="paperRoot" :key="section.key" :aria-label="section.label">
     <header class="exam-section-heading"><div><span class="eyebrow">{{ track === 'toeic' ? (Number(section.key) <= 4 ? 'LISTENING' : 'READING') : 'EXAM CONTENT' }}</span><h2>{{ section.label }}<template v-if="track!=='toeic'"> · {{ section.name }}</template></h2></div><span>{{ answeredCount }} / {{ section.questions.length }} Answered</span></header>
     <div v-if="!section.questions.length" class="exam-empty">This part has no questions.</div>
     <div v-for="group in groups" :key="group.questions[0].id" class="exam-question-group" :class="{ 'reading-split': group.split, 'listening-row': isListening }">

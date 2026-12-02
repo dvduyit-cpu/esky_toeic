@@ -1,4 +1,5 @@
 <script setup>
+import AppFooter from '../Components/AppFooter.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import AppIcon from '../Components/AppIcon.vue';
@@ -25,5 +26,5 @@ const submit = () => form.post(loginUrl.value, { onFinish: () => form.reset('pas
     <button class="auth-submit" type="submit" :disabled="form.processing"><span>{{ form.processing ? 'Đang đăng nhập…' : isAdmin ? 'Đăng nhập' : 'Đăng nhập vào thi' }}</span><AppIcon name="arrow" :size="18" /></button>
    </form><div class="portal-switch"><a :href="isAdmin ? '/exam/login' : '/admin/login'">{{ isAdmin ? 'Đến cổng đăng nhập thi' : 'Đến cổng quản trị' }} <AppIcon name="arrow" :size="15" /></a></div><p class="auth-support">Cần tài khoản hoặc đặt lại mật khẩu?<br /><a v-if="page.props.branding.support_email" :href="'mailto:'+page.props.branding.support_email">{{page.props.branding.support_email}}</a><span v-else>Liên hệ quản trị viên để được hỗ trợ.</span></p>
   </div></main>
- </div><footer class="login-footer">{{page.props.branding.footer_text}}<span v-if="page.props.branding.footer_note"> · {{page.props.branding.footer_note}}</span></footer>
+ </div><AppFooter class="login-footer"/>
 </template>

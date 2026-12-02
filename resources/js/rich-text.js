@@ -1,6 +1,9 @@
 const tags = new Set(['P','BR','DIV','STRONG','B','EM','I','U','S','UL','OL','LI','BLOCKQUOTE','H2','H3','TABLE','THEAD','TBODY','TR','TH','TD','SUB','SUP']);
+const cache = new Map();
 export function safeRichText(value) {
  const source = String(value || '');
+ if (cache.has(source)) return cache.get(source);
+ if (!/[<&]/.test(source)) return source.replace(/>/g,'&gt;');
  const doc = new DOMParser().parseFromString(source, 'text/html');
  function clean(node) {
   if (node.nodeType === 3) return document.createTextNode(node.textContent);
@@ -11,5 +14,8 @@ export function safeRichText(value) {
  }
  const output = document.createElement('div');
  for (const node of doc.body.childNodes) output.append(clean(node));
- return output.innerHTML;
+ const result = output.innerHTML;
+ if (cache.size >= 512) cache.delete(cache.keys().next().value);
+ cache.set(source,result);
+ return result;
 }
