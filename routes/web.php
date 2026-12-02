@@ -45,6 +45,9 @@ $management = function () {
     Route::delete('/question-groups/{questionGroup}', [QuestionController::class, 'destroyGroup']);
     Route::get('/exams', [ExamController::class, 'index']);
     Route::post('/exams', [ExamController::class, 'store']);
+    Route::get('/exams/{exam}/preview', [ExamController::class, 'preview']);
+    Route::get('/exams/{exam}/preview/part/{part}', [ExamController::class, 'previewPart']);
+    Route::put('/exams/{exam}/questions/{question}', [ExamController::class, 'updateQuestion']);
     Route::put('/exams/{exam}', [ExamController::class, 'update']);
     Route::delete('/exams/{exam}', [ExamController::class, 'destroy']);
     Route::post('/exams/{exam}/questions', [ExamController::class, 'attach']);

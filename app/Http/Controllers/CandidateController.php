@@ -51,11 +51,11 @@ class CandidateController extends Controller
                 $current->finish();
             }
             if ($access->attempts()->count() >= $access->max_attempts) {
-                throw ValidationException::withMessages(['access' => 'Bạn đã sử dụng hết số lượt thi được cấp.']);
+                throw ValidationException::withMessages(['access' => 'You have used all assigned attempts.']);
             }
             $questions = $access->exam->questions()->with('group')->get();
             if ($questions->isEmpty()) {
-                throw ValidationException::withMessages(['access' => 'Đề thi chưa có câu hỏi. Vui lòng liên hệ quản trị viên.']);
+                throw ValidationException::withMessages(['access' => 'This exam has no questions. Please contact your administrator.']);
             }
             $expires = now()->addMinutes($access->exam->duration_minutes);
             $dayEnd = $access->closesAt()->utc();
@@ -68,7 +68,7 @@ class CandidateController extends Controller
                 'questions_snapshot' => $questions->map(fn ($question) => [
                     'id' => $question->id, 'part' => $question->part, 'content' => $question->content,
                     'kind' => $question->kind, 'skill' => $question->skill, 'max_points' => (float) $question->max_points, 'options' => $question->options, 'correct_option' => $question->correct_option,
-                    'passage' => $question->group?->passage, 'media_path' => $question->group?->media_path,
+                    'question_group_id' => $question->question_group_id, 'passage' => $question->group?->passage, 'media_path' => $question->group?->media_path,
                 ])->all(),
                 'answers' => [], 'started_at' => now(), 'expires_at' => $expires,
             ]);
@@ -98,7 +98,7 @@ class CandidateController extends Controller
         $this->authorizeAttempt($examAttempt);
         DB::transaction(function () use ($request, $examAttempt) {
             $attempt = ExamAttempt::whereKey($examAttempt->id)->lockForUpdate()->firstOrFail();
-            abort_if($attempt->submitted_at || $attempt->expires_at->isPast(), 409, 'Bài thi đã kết thúc.');
+            abort_if($attempt->submitted_at || $attempt->expires_at->isPast(), 409, 'This attempt has ended.');
             $attempt->update(['answers' => $this->validatedAnswers($request, $attempt)]);
         });
 
@@ -125,7 +125,7 @@ class CandidateController extends Controller
     private function assertAvailable(ExamAccess $access): void
     {
         if (! $access->is_active || $access->exam->status !== 'published' || now()->lt($access->opensAt()) || now()->gte($access->closesAt())) {
-            throw ValidationException::withMessages(['access' => 'Chưa đến ngày/giờ thi, đã hết giờ, quyền thi bị thu hồi hoặc đề thi chưa mở. Thời gian tính theo giờ Việt Nam (UTC+7).']);
+            throw ValidationException::withMessages(['access' => 'This exam is outside its scheduled window, unavailable or access has been revoked. Times use UTC+7.']);
         }
     }
 
@@ -133,7 +133,7 @@ class CandidateController extends Controller
     {
         abort_unless($attempt->access->user_id === auth()->id(), 403);
         if (! $attempt->submitted_at) {
-            abort_unless($attempt->access->is_active && $attempt->access->exam->status === 'published', 403, 'Quyền thi đã bị tạm khóa.');
+            abort_unless($attempt->access->is_active && $attempt->access->exam->status === 'published', 403, 'Exam access has been suspended.');
         }
     }
 
@@ -144,14 +144,14 @@ class CandidateController extends Controller
         foreach ($data['answers'] as $id => $answer) {
             $question = $questions->get($id);
             if (! $question) {
-                throw ValidationException::withMessages(['answers' => 'Câu hỏi không thuộc bài thi này.']);
+                throw ValidationException::withMessages(['answers' => 'This question does not belong to this attempt.']);
             }
             $kind = $question['kind'] ?? 'mcq';
             if ($kind === 'mcq' && $answer !== null && (! in_array($answer, ['A', 'B', 'C', 'D'], true) || ! filled($question['options'][$answer] ?? null))) {
-                throw ValidationException::withMessages(['answers' => 'Đáp án trắc nghiệm không hợp lệ.']);
+                throw ValidationException::withMessages(['answers' => 'Invalid multiple-choice answer.']);
             }
             if ($kind === 'speaking' && $answer !== null && $answer !== '' && ($answer !== 'recorded' || empty($attempt->recordings[$id]))) {
-                throw ValidationException::withMessages(['answers' => 'Cần tải bài ghi âm trước khi nộp.']);
+                throw ValidationException::withMessages(['answers' => 'Upload your recording before submitting.']);
             }
         }
 
@@ -168,7 +168,7 @@ class CandidateController extends Controller
         try {
             DB::transaction(function () use ($examAttempt, $questionId, $path) {
                 $attempt = ExamAttempt::whereKey($examAttempt->id)->lockForUpdate()->firstOrFail();
-                abort_if($attempt->submitted_at || ! $attempt->expires_at->isFuture(), 409, 'Bài thi đã kết thúc.');
+                abort_if($attempt->submitted_at || ! $attempt->expires_at->isFuture(), 409, 'This attempt has ended.');
                 $recordings = $attempt->recordings ?? [];
                 $old = $recordings[$questionId] ?? null;
                 $recordings[$questionId] = $path;

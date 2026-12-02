@@ -33,13 +33,13 @@ img { max-width:100%; max-height:420px; } .footer { border-top:1px solid #c6d3e0
  $manual = $attempt->manual_scores ?? [];
 @endphp
 <div class="question"><h2>Câu {{ $index+1 }} @if(isset($question['part'])) · Part {{ $question['part'] }} @endif · {{ $max }} điểm</h2>
-@if(!empty($question['passage']))<div class="text muted">{{ $question['passage'] }}</div>@endif
+@if(!empty($question['passage']))<div class="text muted">{!! \App\Support\RichText::render($question['passage']) !!}</div>@endif
 @if(isset($images[$question['media_path'] ?? '']))<p><img src="{{ $images[$question['media_path']] }}" alt="Tư liệu câu hỏi"></p>
 @elseif(!empty($question['media_path']))<p class="muted">Tư liệu nghe: {{ basename($question['media_path']) }}</p>@endif
-<div class="text">{{ $question['content'] }}</div>
+<div class="text">{!! \App\Support\RichText::render($question['content']) !!}</div>
 @if($kind === 'mcq')
 @foreach(($question['options'] ?? []) as $letter => $option)
-@if(filled($option))<div class="option text">{{ $letter }}. {{ $option }}</div>@endif
+@if(filled($option))<div class="option text">{{ $letter }}. {!! \App\Support\RichText::render($option) !!}</div>@endif
 @endforeach
 <div class="answer"><strong>Thí sinh chọn:</strong> {{ filled($answer) ? $answer : 'Chưa trả lời' }}</div>
 <p><strong>Đáp án đúng:</strong> {{ $question['correct_option'] }} · <span class="{{ $correct ? 'correct' : 'incorrect' }}">{{ $correct ? 'Đúng' : 'Sai / chưa trả lời' }}</span> · Điểm: {{ $correct ? $max : 0 }} / {{ $max }}</p>

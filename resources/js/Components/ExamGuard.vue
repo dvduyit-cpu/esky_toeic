@@ -7,7 +7,7 @@ const emit = defineEmits(['submit', 'violation']);
 const started = ref(false), covered = ref(true), requesting = ref(false);
 const violated = ref(false);
 const leavePending = ref(false);
-const reason = ref('Bấm vào bên dưới để vào chế độ làm bài tập trung.');
+const reason = ref('Click below to enter focused exam mode.');
 const fullscreenError = ref('');
 const resumeButton = ref(null);
 const fullscreenSupported = computed(() => !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen);
@@ -32,34 +32,34 @@ async function resume() {
   covered.value = false;
   leavePending.value = false;
  } catch {
-  fullscreenError.value = 'Chưa bật được toàn màn hình. Hãy cho phép toàn màn hình rồi thử lại.';
+  fullscreenError.value = 'Please allow fullscreen and try again.';
  } finally { requesting.value = false; }
 }
 function violation(message) {
  if (!started.value || requesting.value || violated.value || props.submitting) return;
  violated.value = true;
- cover(message + ' Hệ thống đang tự động nộp bài với các đáp án hiện có.');
+ cover(message + ' Your current answers are being submitted.');
  emit('violation');
 }
 function requestLeave(message) {
  if (!started.value || requesting.value || violated.value || props.submitting || leavePending.value) return;
  leavePending.value = true;
- cover(message + ' Bạn có muốn nộp bài và kết thúc lượt thi không?');
+ cover(message + ' Would you like to submit and finish this attempt?');
 }
 function confirmLeave() {
  if (!leavePending.value) return;
  leavePending.value = false;
- violation('Bạn đã xác nhận kết thúc lượt thi.');
+ violation('You confirmed the end of this attempt.');
 }
-function visibility() { if (document.hidden) requestLeave('Bạn đã chuyển khỏi tab bài thi.'); }
-function blur() { if (!leavePending.value && !violated.value) cover('Cửa sổ bài thi mất tiêu điểm. Bấm tiếp tục để trở lại làm bài.'); }
-function fullscreen() { if (fullscreenSupported.value && !document.fullscreenElement) requestLeave('Bạn đã thoát toàn màn hình.'); }
+function visibility() { if (document.hidden) requestLeave('You left the exam tab.'); }
+function blur() { if (!leavePending.value && !violated.value) cover('The exam window lost focus. Click resume to continue.'); }
+function fullscreen() { if (fullscreenSupported.value && !document.fullscreenElement) requestLeave('You exited fullscreen.'); }
 function prevent(event) { event.preventDefault(); }
 function keydown(event) {
  const key = event.key.toLowerCase();
  if (event.key === 'PrintScreen' || ((event.metaKey || event.ctrlKey) && event.shiftKey && ['s', '3', '4', '5'].includes(key))) {
   event.preventDefault();
-  cover('Nội dung đã được che khi nhận phím chụp màn hình. Bấm tiếp tục để làm bài.');
+  cover('Exam content is hidden after a screenshot shortcut. Click resume to continue.');
  } else if ((event.ctrlKey || event.metaKey) && ['c', 'x', 'v', 'p', 's', 'a'].includes(key)) {
   event.preventDefault();
  }
@@ -76,7 +76,7 @@ onMounted(() => {
  removeNavigationGuard = router.on('before', event => {
   const visit = event.detail.visit;
   if (props.submitting && visit.method.toLowerCase() === 'post' && visit.url.pathname === props.submitUrl) return;
-  requestLeave('Bạn đang yêu cầu rời trang bài thi.');
+  requestLeave('You are leaving the exam page.');
   return false;
  });
  nextTick(() => resumeButton.value?.focus());
@@ -100,18 +100,18 @@ onUnmounted(() => {
   <div v-if="covered" class="exam-privacy-screen" role="dialog" aria-modal="true" aria-labelledby="exam-privacy-title" aria-describedby="exam-privacy-description">
    <div class="exam-privacy-card">
     <span class="exam-privacy-symbol" aria-hidden="true">▣</span>
-    <div class="eyebrow">CHẾ ĐỘ LÀM BÀI TẬP TRUNG</div>
-    <h1 id="exam-privacy-title">{{ violated ? 'Đang kết thúc bài thi' : leavePending ? 'Xác nhận rời bài thi' : started ? 'Bài thi đang được che' : 'Vào phòng thi' }}</h1>
+    <div class="eyebrow">FOCUSED EXAM MODE</div>
+    <h1 id="exam-privacy-title">{{ violated ? 'Finishing exam' : leavePending ? 'Confirm leaving exam' : started ? 'Exam content is hidden' : 'Enter exam' }}</h1>
     <p id="exam-privacy-description">{{ reason }}</p>
-    <p class="exam-exit-warning" role="note"><strong>{{ leavePending ? 'Nhấn OK sẽ nộp các đáp án hiện có và kết thúc lượt thi. Nhấn Hủy để tiếp tục làm bài. Thời gian thi vẫn chạy trong lúc xác nhận.' : 'Khi yêu cầu rời bài thi, bạn sẽ được hỏi xác nhận. Chỉ khi nhấn OK, bài mới được nộp và kết thúc.' }}</strong></p>
-    <p class="exam-privacy-note">Không sao chép, dán hoặc in nội dung. Chuyển tab hoặc thoát toàn màn hình sẽ che bài và yêu cầu xác nhận khi trở lại.</p>
-    <p v-if="!fullscreenSupported" class="exam-privacy-note">Thiết bị này không hỗ trợ toàn màn hình. Chế độ che bài và hạn chế sao chép vẫn hoạt động.</p>
+    <p class="exam-exit-warning" role="note"><strong>{{ leavePending ? 'OK submits your answers and ends this attempt. Cancel resumes the exam. The timer continues during confirmation.' : 'Leaving the exam requires confirmation. Clicking OK submits and ends the attempt.' }}</strong></p>
+    <p class="exam-privacy-note">Copying, pasting and printing are disabled. Switching tabs or leaving fullscreen hides the exam and asks for confirmation.</p>
+    <p v-if="!fullscreenSupported" class="exam-privacy-note">Fullscreen is unavailable on this device. Content protection remains active.</p>
     <p v-if="fullscreenError" role="alert" class="error">{{ fullscreenError }}</p>
     <p v-if="violated && submitError" role="alert" class="error">{{ submitError }}</p>
-    <template v-if="violated"><p v-if="submitting" role="status">Đang nộp bài, vui lòng chờ…</p><button v-else @click="emit('violation')">Thử nộp bài lại</button></template>
-    <template v-else-if="leavePending"><button ref="resumeButton" class="secondary" :disabled="requesting || submitting" @click="resume">{{ requesting ? 'Đang mở…' : 'Hủy, tiếp tục làm bài' }}</button><button :disabled="requesting || submitting" @click="confirmLeave">OK, nộp bài và thoát</button></template>
-    <template v-else><button ref="resumeButton" :disabled="requesting || submitting" @click="resume">{{ requesting ? 'Đang mở…' : started ? 'Trở lại làm bài' : 'Đã hiểu, vào làm bài' }}</button>
-    <button class="secondary" :disabled="submitting" @click="emit('submit')">Nộp bài và kết thúc</button></template>
+    <template v-if="violated"><p v-if="submitting" role="status">Submitting, please wait…</p><button v-else @click="emit('violation')">Retry submission</button></template>
+    <template v-else-if="leavePending"><button ref="resumeButton" class="secondary" :disabled="requesting || submitting" @click="resume">{{ requesting ? 'Opening…' : 'Cancel, resume exam' }}</button><button :disabled="requesting || submitting" @click="confirmLeave">OK, submit and leave</button></template>
+    <template v-else><button ref="resumeButton" :disabled="requesting || submitting" @click="resume">{{ requesting ? 'Opening…' : started ? 'Resume exam' : 'Enter exam' }}</button>
+    <button class="secondary" :disabled="submitting" @click="emit('submit')">Submit and finish</button></template>
    </div>
   </div>
  </div>
