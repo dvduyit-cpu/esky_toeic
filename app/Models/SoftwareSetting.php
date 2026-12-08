@@ -29,9 +29,20 @@ class SoftwareSetting extends Model
         return array_replace(self::defaults(), self::find(1)?->data ?? []);
     }
 
-    public static function publicSettings(): array
+    public static function publicSettings(bool $english = false): array
     {
         $data = self::current();
+        if ($english) {
+            $defaults = self::defaults();
+            foreach ([
+                'tagline' => 'EXAMINATION SYSTEM',
+                'login_heading' => "Learn every day.\nTake the next step.\nAchieve your goals.",
+                'login_description' => 'Your space to prepare, stay focused and take your exams with confidence.',
+            ] as $key => $translation) {
+                if ($data[$key] === $defaults[$key]) $data[$key] = $translation;
+            }
+            $data['footer_text'] = str_replace('Phát triển bởi', 'Developed by', $data['footer_text']);
+        }
         $path = $data['logo_path'];
         unset($data['logo_path']);
         $data['logo_url'] = $path ? '/branding/logo/'.basename($path) : null;

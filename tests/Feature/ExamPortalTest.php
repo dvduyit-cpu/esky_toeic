@@ -11,6 +11,22 @@ class ExamPortalTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_candidate_portals_use_english_without_changing_admin_labels(): void
+    {
+        $this->get('/exam/course/login')->assertInertia(fn (Assert $page) => $page
+            ->where('context.name', 'Course Exams')
+            ->where('modules.2.name', 'Course Exams')
+            ->where('branding.tagline', 'EXAMINATION SYSTEM'));
+        $this->post('/exam/course/login', ['email' => 'missing-user', 'password' => 'invalid'])
+            ->assertSessionHasErrors(['email' => 'Your username or password is incorrect, your account is inactive, or it does not belong to this exam portal.']);
+        $this->post('/exam/course/login', [])->assertSessionHasErrors([
+            'email' => 'Enter your username.', 'password' => 'Enter your password.',
+        ]);
+        $this->get('/admin/login')->assertInertia(fn (Assert $page) => $page
+            ->where('modules.2.name', \App\Support\ExamTrack::all()['course']['name'])
+            ->where('branding.tagline', \App\Models\SoftwareSetting::defaults()['tagline']));
+    }
+
     public function test_login_pages_are_separate_and_guests_go_to_the_correct_portal(): void
     {
         $this->get('/')->assertRedirect('/exam/login');

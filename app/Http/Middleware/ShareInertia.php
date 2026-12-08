@@ -13,10 +13,14 @@ class ShareInertia extends Middleware
 
     public function share(Request $request): array
     {
+        $english = $request->is('exam', 'exam/*');
+        if ($english) {
+            app()->setLocale('en');
+        }
         return array_merge(parent::share($request), [
             'auth' => ['user' => $request->user()?->only(['id', 'name', 'email', 'role', 'exam_track', 'managed_tracks'])],
-            'context' => fn () => ExamTrack::context(), 'modules' => array_values(ExamTrack::all()),
-            'branding' => fn () => SoftwareSetting::publicSettings(),
+            'context' => fn () => ExamTrack::context($english), 'modules' => array_values(ExamTrack::all($english)),
+            'branding' => fn () => SoftwareSetting::publicSettings($english),
             'flash' => ['success' => $request->session()->get('success')],
         ]);
     }
