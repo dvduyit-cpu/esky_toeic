@@ -200,6 +200,70 @@ class ExamAccessTest extends TestCase
         $this->get('/exam/attempts/1')->assertInertia(fn (Assert $page) => $page->component('Candidate/Attempt')->has('questions', 1)->missing('questions.0.correct_option')->missing('attempt.questions_snapshot'));
     }
 
+    public function test_renewed_grant_counts_only_new_attempts_and_charges_exactly_once(): void
+    {
+        $access = $this->grant(['max_attempts' => 6]);
+        $this->actingAs($this->student);
+        foreach (range(1, 6) as $_) {
+            $this->post('/exam/accesses/'.$access->id.'/start')->assertSessionHasNoErrors();
+            $old = $access->attempts()->latest('id')->firstOrFail();
+            $this->post('/exam/attempts/'.$old->id.'/submit', ['answers' => [$this->question->id => 'A']]);
+        }
+        $this->actingAs($this->admin)->put('/exam-accesses/'.$access->id, [
+            'max_attempts' => 7, 'renew_attempts' => true, 'is_active' => true,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(0, $access->fresh()->used_attempts);
+        $this->assertSame(7, $access->fresh()->remaining_attempts);
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start')->assertSessionHasNoErrors();
+        $attempt = $access->attempts()->latest('id')->firstOrFail();
+        $this->assertSame(1, $access->fresh()->used_attempts);
+        $this->assertSame(6, $access->fresh()->remaining_attempts);
+        $this->post('/exam/accesses/'.$access->id.'/start')->assertRedirect('/exam/attempts/'.$attempt->id);
+        $this->putJson('/exam/attempts/'.$attempt->id.'/answers', ['answers' => [$this->question->id => 'A']])->assertOk();
+        $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => [$this->question->id => 'A']]);
+        $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => []]);
+        $this->get('/exam/attempts/'.$attempt->id)->assertInertia(fn (Assert $page) => $page
+            ->where('retake.used_attempts', 1)->where('retake.max_attempts', 7)
+            ->where('retake.remaining_attempts', 6)->where('retake.can_start', true));
+        $this->get('/exam')->assertInertia(fn (Assert $page) => $page
+            ->where('accesses.0.used_attempts', 1)->where('accesses.0.remaining_attempts', 6)
+            ->where('accesses.0.attempts_count', 7));
+        $this->actingAs($this->admin)->put('/exam-accesses/'.$access->id, [
+            'max_attempts' => 7, 'renew_attempts' => false, 'is_active' => true,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(1, $access->fresh()->used_attempts);
+        $this->assertSame(6, $access->fresh()->remaining_attempts);
+        $this->assertSame(1, $old->fresh()->correct_count);
+        $this->actingAs($this->student);
+        foreach (range(1, 6) as $_) {
+            $this->post('/exam/accesses/'.$access->id.'/start')->assertSessionHasNoErrors();
+            $next = $access->attempts()->latest('id')->firstOrFail();
+            $this->post('/exam/attempts/'.$next->id.'/submit', ['answers' => []]);
+        }
+        $this->assertSame(7, $access->fresh()->used_attempts);
+        $this->assertSame(0, $access->fresh()->remaining_attempts);
+        $this->post('/exam/accesses/'.$access->id.'/start')->assertSessionHasErrors('access');
+        $this->assertDatabaseCount('exam_attempts', 13);
+    }
+
+    public function test_admin_can_grant_one_fresh_attempt_despite_a_larger_history(): void
+    {
+        $access = $this->grant(['max_attempts' => 3]);
+        $this->actingAs($this->student);
+        foreach (range(1, 3) as $_) {
+            $this->post('/exam/accesses/'.$access->id.'/start');
+            $attempt = $access->attempts()->latest('id')->firstOrFail();
+            $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => []]);
+        }
+        $this->actingAs($this->admin)->put('/exam-accesses/'.$access->id, [
+            'max_attempts' => 1, 'renew_attempts' => true, 'is_active' => true,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(1, $access->fresh()->remaining_attempts);
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start')->assertSessionHasNoErrors();
+        $this->assertSame(0, $access->fresh()->remaining_attempts);
+        $this->assertDatabaseCount('exam_attempts', 4);
+    }
+
     public function test_receipt_shows_remaining_attempt_and_refreshes_after_admin_increases_limit(): void
     {
         $access = $this->grant(['max_attempts' => 7]);

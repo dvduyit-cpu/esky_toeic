@@ -9,7 +9,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ExamAccess extends Model
 {
-    protected $fillable = ['user_id', 'exam_id', 'exam_date', 'access_mode', 'session_name', 'start_time', 'end_time', 'max_attempts', 'is_active', 'created_by', 'exam_round_id'];
+    protected $fillable = ['user_id', 'exam_id', 'exam_date', 'access_mode', 'session_name', 'start_time', 'end_time', 'max_attempts', 'is_active', 'created_by', 'exam_round_id', 'quota_start_count'];
+
+    protected $appends = ['used_attempts', 'remaining_attempts'];
+
+    public function getUsedAttemptsAttribute(): int
+    {
+        $total = $this->attributes['attempts_count'] ?? $this->attempts()->count();
+        return max(0, (int) $total - (int) $this->quota_start_count);
+    }
+
+    public function getRemainingAttemptsAttribute(): int
+    {
+        return max(0, (int) $this->max_attempts - $this->used_attempts);
+    }
 
     public function round(): BelongsTo
     {

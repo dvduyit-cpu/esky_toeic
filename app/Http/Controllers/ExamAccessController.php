@@ -34,7 +34,7 @@ class ExamAccessController extends Controller
                 ->latest()->paginate(15)->withQueryString(),
             'students' => User::where('exam_track', ExamTrack::current())->where('role', 'student')->where('is_active', true)->orderBy('name')->get(['id', 'name', 'email']),
             'exams' => Exam::where('exam_track', ExamTrack::current())->where('status', 'published')->withCount('questions')->orderBy('title')->get(['id', 'title']),
-            'granted_slots' => ExamAccess::whereHas('exam', fn ($q) => $q->where('exam_track', ExamTrack::current()))->whereDate('exam_date', '>=', now('Asia/Bangkok')->toDateString())->get(['user_id', 'exam_id', 'exam_date', 'access_mode', 'start_time']),
+            'granted_slots' => ExamAccess::whereHas('exam', fn ($q) => $q->where('exam_track', ExamTrack::current()))->whereDate('exam_date', '>=', now('Asia/Bangkok')->toDateString())->get(['user_id', 'exam_id', 'exam_date', 'access_mode', 'start_time'])->each(fn ($slot) => $slot->setAppends([])),
             'filters' => $filters,
             'today' => now('Asia/Bangkok')->toDateString(),
         ]);
@@ -83,6 +83,7 @@ class ExamAccessController extends Controller
         }
         $data = $request->validate([
             'max_attempts' => 'required|integer|between:1,100',
+            'renew_attempts' => 'sometimes|boolean',
             'is_active' => 'required|boolean',
             'exam_date' => ['sometimes', 'required', 'date_format:Y-m-d', Rule::when($request->input('exam_date', $examAccess->exam_date->toDateString()) !== $examAccess->exam_date->toDateString(), 'after_or_equal:'.now('Asia/Bangkok')->toDateString())],
             'access_mode' => 'sometimes|required|in:day,session',
@@ -107,7 +108,12 @@ class ExamAccessController extends Controller
                 ->when($mode === 'session', fn ($query) => $query->where('start_time', $start))->exists()) {
                 throw ValidationException::withMessages(['exam_date' => 'Đã có quyền thi cho đề này vào ngày hoặc ca đã chọn.']);
             }
-            if ($data['max_attempts'] < $access->attempts()->count()) {
+            $renew = $data['renew_attempts'] ?? false;
+            unset($data['renew_attempts']);
+            if ($renew) {
+                $data['quota_start_count'] = $access->attempts()->count();
+            }
+            if (!$renew && $data['max_attempts'] < $access->used_attempts) {
                 throw ValidationException::withMessages(['max_attempts' => 'Tổng số lượt phải lớn hơn hoặc bằng số lượt đã sử dụng.']);
             }
             $access->update($data);

@@ -62,7 +62,7 @@ class UserController extends Controller
 
         return Inertia::render('Users', ['users' => User::with(['examAccesses' => fn ($q) => $q->with(['round:id,name', 'exam:id,status'])->withCount('attempts')->withCount(['attempts as live_attempts_count' => fn ($a) => $a->whereNull('submitted_at')->where('expires_at', '>', now())])])->whereIn('role', $type === 'student' ? ['student'] : ['admin', 'teacher'])->when($type === 'student', fn ($q) => $q->where('exam_track', ExamTrack::current()))->when($filters['search'] ?? null, fn ($q, $v) => $q->where(fn ($s) => $s->where('name', 'like', '%'.$v.'%')->orWhere('email', 'like', '%'.$v.'%')))->latest()->paginate(15)->withQueryString()->through(function ($user) {
             foreach ($user->examAccesses as $access) {
-                $access->setAttribute('archived', !$access->is_active || $access->exam->status !== 'published' || now()->gte($access->closesAt()) || (!$access->live_attempts_count && $access->attempts_count >= $access->max_attempts));
+                $access->setAttribute('archived', !$access->is_active || $access->exam->status !== 'published' || now()->gte($access->closesAt()) || (!$access->live_attempts_count && $access->used_attempts >= $access->max_attempts));
             }
             return $user;
         }), 'search' => $filters['search'] ?? '',  'type' => $type,

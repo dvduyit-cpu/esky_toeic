@@ -51,7 +51,7 @@ class CandidateController extends Controller
             if ($current) {
                 $current->finish();
             }
-            if ($access->attempts()->count() >= $access->max_attempts) {
+            if ($access->remaining_attempts <= 0) {
                 throw ValidationException::withMessages(['access' => 'You have used all assigned attempts.']);
             }
             $questions = $access->exam->questions()->with('group')->get();
@@ -100,8 +100,9 @@ class CandidateController extends Controller
 
     private function retakeStatus(ExamAccess $access): array
     {
-        $used = $access->attempts()->count();
-        $remaining = max(0, $access->max_attempts - $used);
+        $access->loadCount('attempts');
+        $used = $access->used_attempts;
+        $remaining = $access->remaining_attempts;
         $active = $access->attempts()->whereNull('submitted_at')->where('expires_at', '>', now())->latest('id')->value('id');
         $available = $access->is_active && $access->exam->status === 'published'
             && now()->gte($access->opensAt()) && now()->lt($access->closesAt());
