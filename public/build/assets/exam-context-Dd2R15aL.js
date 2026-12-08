@@ -1,0 +1,1 @@
+import{i as a,B as o}from"./app-mnwO1Mjp.js";function u(){const t=o(),e=a(()=>t.props.context),s=a(()=>e.value.admin_base),n=a(()=>e.value.candidate_base);return{page:t,context:e,base:s,candidateBase:n}}export{u};

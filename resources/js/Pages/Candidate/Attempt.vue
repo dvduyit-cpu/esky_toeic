@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { computed, ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import axios from 'axios';
 import { useExamContext } from '../../exam-context';
@@ -8,7 +8,16 @@ import { scrollToExamQuestion } from '../../exam-paper';
 import ExamPaper from '../../Components/ExamPaper.vue';
 import CandidateLayout from '../../Layouts/CandidateLayout.vue';
 import ExamGuard from '../../Components/ExamGuard.vue';
-const props = defineProps({ attempt: Object, exam: Object, questions: Array, server_time: String });
+import ConfirmAction from '../../Components/ConfirmAction.vue';
+const props = defineProps({ attempt: Object, exam: Object, questions: Array, server_time: String, retake: Object });
+const retakeAction = ref(null);
+const receiptRefresh = { only: ['retake'], preserveScroll: true, onBefore: () => !retakeAction.value };
+const receiptPoll = usePoll(10000, receiptRefresh, {autoStart: !!props.attempt.submitted_at});
+watch(() => props.attempt.submitted_at, submitted => submitted ? receiptPoll.start() : receiptPoll.stop());
+function startNextAttempt(){
+ if(!props.retake?.can_start)return;
+ retakeAction.value={method:'post',url:candidateBase.value+'/accesses/'+props.retake.access_id+'/start',title:'Thi lượt tiếp theo',message:'Bắt đầu bài mới sẽ sử dụng một lượt thi. Bạn đã sẵn sàng?',button:'Bắt đầu thi'};
+}
 const {context,candidateBase,page}=useExamContext(); const submitOpen=ref(false),recordingBusy=ref({}); const hasPendingRecording=computed(()=>Object.values(recordingBusy.value).some(Boolean));
 const examHeader = ref(null);
 const headerHeight = ref(100);
@@ -90,7 +99,7 @@ onMounted(() => { window.addEventListener('beforeunload', warnIfUnsaved); timer 
 onUnmounted(() => { if (saveStatus.value === 'Pending save…' && !props.attempt.submitted_at) save(); clearInterval(timer); clearTimeout(debounce); window.removeEventListener('beforeunload', warnIfUnsaved); });
 </script>
 <template><Head :title="exam.title" /><CandidateLayout>
- <template v-if="attempt.submitted_at"><div class="card result-card submission-receipt"><span class="result-icon">✓</span><div class="eyebrow">SUBMITTED SUCCESSFULLY</div><h1>{{ exam.title }}</h1><p class="muted">Attempt {{ attempt.attempt_number }}</p><p>Your answers have been recorded. Your administrator will provide the results.</p><Link :href="candidateBase" class="btn">Back to exams</Link></div></template>
+ <template v-if="attempt.submitted_at"><div class="card result-card submission-receipt"><span class="result-icon">✓</span><div class="eyebrow">SUBMITTED SUCCESSFULLY</div><h1>{{ exam.title }}</h1><p class="muted">Attempt {{ attempt.attempt_number }}</p><p>Your answers have been recorded. Your administrator will provide the results.</p><div v-if="retake" class="section-gap"><p>Đã dùng <strong>{{retake.used_attempts}} / {{retake.max_attempts}}</strong> lượt · Còn <strong>{{retake.remaining_attempts}}</strong> lượt thi.</p><div class="actions"><Link v-if="retake.is_available&&retake.active_attempt_id" :href="candidateBase+'/attempts/'+retake.active_attempt_id" class="btn">Tiếp tục bài đang làm</Link><button v-else-if="retake.can_start" type="button" @click="startNextAttempt">Thi lượt tiếp theo</button><button type="button" class="secondary" @click="router.reload(receiptRefresh)">Cập nhật lượt thi</button></div><p v-if="!retake.is_available" class="info-copy">Chưa thể thi trong ngày/ca hiện tại hoặc quyền thi đang tạm ngừng. Vui lòng kiểm tra với quản trị viên.</p><p v-else-if="!retake.remaining_attempts&&!retake.active_attempt_id" class="info-copy">Bạn đã dùng hết lượt. Khi quản trị viên cấp thêm, trang sẽ tự cập nhật.</p></div><Link :href="candidateBase" class="btn">Back to exams</Link></div></template>
  <template v-else><ExamGuard :submit-error="error" @violation="submit(false)" :submitting="sending" :submit-url="candidateBase+'/attempts/'+attempt.id+'/submit'" @submit="submit(true)"><div class="exam-workspace" :style="{'--exam-header-height':headerHeight+'px','--exam-parts-height':partsHeight+'px'}">
   <header ref="examHeader" class="attempt-toolbar exam-fixed-header" aria-label="Candidate and exam details">
    <div class="exam-candidate-name"><small class="exam-role">Role: {{ ({admin:"Administrator",teacher:"Teacher",student:"Candidate"})[page.props.auth.user.role] || "Candidate" }}</small><span>Full name</span><strong>{{page.props.auth.user.name}}</strong></div>
@@ -114,4 +123,4 @@ onUnmounted(() => { if (saveStatus.value === 'Pending save…' && !props.attempt
   </aside></div>
 
  </div></ExamGuard></template>
-<AppModal :open="submitOpen" title="Submit exam" :busy="sending" @close="submitOpen=false"><p>You have answered {{count}} / {{questions.length}} questions. Submitting will finish this attempt.</p><div class="modal-actions"><button class="secondary" @click="submitOpen=false">Continue exam</button><button :disabled="sending||hasPendingRecording" @click="submit(false)">Confirm submission</button></div></AppModal></CandidateLayout></template>
+<ConfirmAction :action="retakeAction" @close="retakeAction=null"/><AppModal :open="submitOpen" title="Submit exam" :busy="sending" @close="submitOpen=false"><p>You have answered {{count}} / {{questions.length}} questions. Submitting will finish this attempt.</p><div class="modal-actions"><button class="secondary" @click="submitOpen=false">Continue exam</button><button :disabled="sending||hasPendingRecording" @click="submit(false)">Confirm submission</button></div></AppModal></CandidateLayout></template>

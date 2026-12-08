@@ -200,6 +200,50 @@ class ExamAccessTest extends TestCase
         $this->get('/exam/attempts/1')->assertInertia(fn (Assert $page) => $page->component('Candidate/Attempt')->has('questions', 1)->missing('questions.0.correct_option')->missing('attempt.questions_snapshot'));
     }
 
+    public function test_receipt_shows_remaining_attempt_and_refreshes_after_admin_increases_limit(): void
+    {
+        $access = $this->grant(['max_attempts' => 7]);
+        $this->actingAs($this->student);
+        foreach (range(1, 6) as $_) {
+            $this->post('/exam/accesses/'.$access->id.'/start')->assertSessionHasNoErrors();
+            $attempt = $access->attempts()->latest('id')->firstOrFail();
+            $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => [$this->question->id => 'A']])->assertRedirect();
+        }
+        $receipt = '/exam/attempts/'.$attempt->id;
+        $this->get($receipt)->assertInertia(fn (Assert $page) => $page
+            ->where('retake.used_attempts', 6)->where('retake.max_attempts', 7)
+            ->where('retake.remaining_attempts', 1)->where('retake.can_start', true));
+        $this->get('/exam')->assertInertia(fn (Assert $page) => $page
+            ->where('accesses.0.attempts_count', 6)->where('accesses.0.max_attempts', 7));
+        $this->post('/exam/accesses/'.$access->id.'/start')->assertSessionHasNoErrors();
+        $seventh = $access->attempts()->latest('id')->firstOrFail();
+        $this->get($receipt)->assertInertia(fn (Assert $page) => $page
+            ->where('retake.active_attempt_id', $seventh->id)->where('retake.can_start', false));
+        $this->post('/exam/attempts/'.$seventh->id.'/submit', ['answers' => []]);
+        $this->get($receipt)->assertInertia(fn (Assert $page) => $page
+            ->where('retake.remaining_attempts', 0)->where('retake.can_start', false));
+        $this->actingAs($this->admin)->put('/exam-accesses/'.$access->id, ['max_attempts' => 8, 'is_active' => true])->assertSessionHasNoErrors();
+        $this->actingAs($this->student)->get($receipt, [
+            'X-Inertia' => 'true', 'X-Inertia-Partial-Component' => 'Candidate/Attempt', 'X-Inertia-Partial-Data' => 'retake',
+            'X-Inertia-Version' => \Inertia\Inertia::getVersion(),
+        ])->assertOk()->assertJsonPath('props.retake.remaining_attempts', 1)->assertJsonPath('props.retake.can_start', true);
+        $this->assertDatabaseCount('exam_attempts', 7);
+        $this->assertSame(1, $attempt->fresh()->correct_count);
+    }
+
+    public function test_receipt_does_not_offer_retake_outside_the_access_window_or_when_revoked(): void
+    {
+        $access = $this->grant(['max_attempts' => 2]);
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start');
+        $attempt = $access->attempts()->firstOrFail();
+        $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => []]);
+        foreach ([['exam_date' => '2026-10-14'], ['exam_date' => '2026-10-16'], ['exam_date' => '2026-10-15', 'is_active' => false]] as $values) {
+            $access->update($values);
+            $this->get('/exam/attempts/'.$attempt->id)->assertInertia(fn (Assert $page) => $page
+                ->where('retake.remaining_attempts', 1)->where('retake.is_available', false)->where('retake.can_start', false));
+        }
+    }
+
     public function test_completed_attempt_consumes_quota_and_admin_can_increase_it(): void
     {
         $access = $this->grant();

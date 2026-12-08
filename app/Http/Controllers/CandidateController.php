@@ -91,10 +91,27 @@ class CandidateController extends Controller
 
         return Inertia::render('Candidate/Attempt', [
             'attempt' => $examAttempt->only(['id', 'attempt_number', 'answers', 'started_at', 'expires_at', 'submitted_at', 'graded_at']),
+            'retake' => fn () => $examAttempt->submitted_at ? $this->retakeStatus($examAttempt->access) : null,
             'exam' => $examAttempt->access->exam->only(['title', 'duration_minutes']),
             'questions' => collect($examAttempt->questions_snapshot)->map(fn ($question) => collect($question)->except('correct_option')->all() + ['display_media_path' => ExamMedia::displayPath($question['media_path'] ?? null)]),
             'server_time' => now()->toIso8601String(),
         ]);
+    }
+
+    private function retakeStatus(ExamAccess $access): array
+    {
+        $used = $access->attempts()->count();
+        $remaining = max(0, $access->max_attempts - $used);
+        $active = $access->attempts()->whereNull('submitted_at')->where('expires_at', '>', now())->latest('id')->value('id');
+        $available = $access->is_active && $access->exam->status === 'published'
+            && now()->gte($access->opensAt()) && now()->lt($access->closesAt());
+
+        return [
+            'access_id' => $access->id, 'used_attempts' => $used,
+            'max_attempts' => $access->max_attempts, 'remaining_attempts' => $remaining,
+            'active_attempt_id' => $active, 'is_available' => $available,
+            'can_start' => $available && $remaining > 0 && !$active,
+        ];
     }
 
     public function save(Request $request, ExamAttempt $examAttempt): JsonResponse
