@@ -1,5 +1,21 @@
 # E-SKY EXAM
 
+## Cập nhật host từ Git
+
+Thư mục `public/build` được commit cùng mã nguồn để host không cần Node.js. Sau mỗi thay đổi giao diện, chạy `npm ci` và `npm run build` trên máy phát triển, rồi commit cả mã nguồn và `public/build`.
+
+Với host đã có `public/build` từ bản cài trước nhưng chưa được Git quản lý, di chuyển thư mục này sang tên dự phòng trước lần pull đầu tiên (chạy tại thư mục chứa `artisan`):
+
+```bash
+mv public/build "public/build-backup-$(date +%Y%m%d-%H%M%S)"
+git pull origin main
+php artisan optimize:clear
+```
+
+Chỉ tiếp tục pull sau khi di chuyển thành công. Nếu pull không thành công, chuyển thư mục dự phòng về `public/build` để khôi phục giao diện. Khi triển khai nên thực hiện trong cửa sổ bảo trì vì khoảng thời gian giữa di chuyển và pull sẽ thiếu tài nguyên giao diện.
+
+Các lần cập nhật sau chỉ cần `git pull origin main` rồi `php artisan optimize:clear`. Chạy `composer install --no-dev --prefer-dist --optimize-autoloader` nếu dependencies PHP thay đổi và `php artisan migrate --force` nếu có migration mới đã được kiểm tra. Không dùng lệnh reset database khi cập nhật.
+
 Ứng dụng Laravel 13 + Vue 3 + Inertia + MySQL, đã bổ sung đầy đủ bộ khung để chạy trực tiếp trong thư mục này.
 
 ## Chạy trên máy hiện tại với Laragon
