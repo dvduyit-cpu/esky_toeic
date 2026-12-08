@@ -79,7 +79,7 @@ class ExamAccessTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'NEW002']);
     }
 
-    public function test_unchecked_or_omitted_shuffle_preserves_original_order(): void
+    public function test_admin_disabled_shuffle_preserves_order_even_if_student_requests_shuffle(): void
     {
         foreach (range(1, 8) as $position) {
             $question = Question::create(['part' => 5, 'content' => 'Reading '.$position, 'options' => ['A' => 'One', 'B' => 'Two'], 'correct_option' => 'A', 'created_by' => $this->admin->id]);
@@ -88,7 +88,7 @@ class ExamAccessTest extends TestCase
         $original = $this->exam->questions()->pluck('questions.id')->all();
         $access = $this->grant(['max_attempts' => 2]);
         $this->actingAs($this->student);
-        foreach ([[], ['shuffle_reading' => false]] as $data) {
+        foreach ([[], ['shuffle_reading' => true]] as $data) {
             $this->post('/exam/accesses/'.$access->id.'/start', $data)->assertRedirect();
             $attempt = $access->attempts()->latest('id')->firstOrFail();
             $this->assertSame($original, array_column($attempt->questions_snapshot, 'id'));
@@ -97,11 +97,27 @@ class ExamAccessTest extends TestCase
         $this->assertDatabaseCount('exam_attempts', 2);
     }
 
-    public function test_shuffle_checkbox_rejects_invalid_values_before_starting(): void
+    public function test_only_exam_managers_can_change_reading_shuffle(): void
     {
-        $access = $this->grant();
-        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start', ['shuffle_reading' => 'invalid'])->assertSessionHasErrors('shuffle_reading');
-        $this->assertDatabaseCount('exam_attempts', 0);
+        $url = '/manage/toeic/exams/'.$this->exam->id.'/shuffle-reading';
+        $this->actingAs($this->admin)->put($url, ['shuffle_reading' => true])->assertSessionHasNoErrors();
+        $this->assertTrue($this->exam->fresh()->shuffle_reading);
+        $this->get('/manage/toeic/exams')->assertInertia(fn (Assert $page) => $page->where('exams.data.0.shuffle_reading', true));
+        $this->put($url, ['shuffle_reading' => 'invalid'])->assertSessionHasErrors('shuffle_reading');
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $this->actingAs($teacher)->put($url, ['shuffle_reading' => false])->assertForbidden();
+        $this->actingAs($this->student)->put($url, ['shuffle_reading' => false])->assertForbidden();
+        $this->assertTrue($this->exam->fresh()->shuffle_reading);
+        $this->actingAs($this->admin)->put($url, ['shuffle_reading' => false])->assertSessionHasNoErrors();
+        $this->assertFalse($this->exam->fresh()->shuffle_reading);
+    }
+
+    public function test_admin_can_save_reading_shuffle_when_creating_an_exam(): void
+    {
+        $this->actingAs($this->admin)->post('/manage/toeic/exams', [
+            'title' => 'Shuffled Reading', 'duration_minutes' => 120, 'shuffle_reading' => true,
+        ])->assertSessionHasNoErrors();
+        $this->assertTrue(Exam::where('title', 'Shuffled Reading')->firstOrFail()->shuffle_reading);
     }
 
     public function test_reading_order_is_saved_once_and_scoring_uses_question_ids(): void
@@ -113,10 +129,13 @@ class ExamAccessTest extends TestCase
             $reading->push($question);
         }
         $access = $this->grant();
-        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start', ['shuffle_reading' => true])->assertRedirect();
+        $this->actingAs($this->admin)->put('/manage/toeic/exams/'.$this->exam->id.'/shuffle-reading', ['shuffle_reading' => true])->assertSessionHasNoErrors();
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start', ['shuffle_reading' => false])->assertRedirect();
         $attempt = ExamAttempt::firstOrFail();
         $snapshot = $attempt->questions_snapshot;
         $this->assertEqualsCanonicalizing($this->exam->questions->pluck('id')->all(), array_column($snapshot, 'id'));
+        $this->actingAs($this->admin)->put('/manage/toeic/exams/'.$this->exam->id.'/shuffle-reading', ['shuffle_reading' => false])->assertSessionHasNoErrors();
+        $this->actingAs($this->student);
         $this->post('/exam/accesses/'.$access->id.'/start', ['shuffle_reading' => false])->assertRedirect('/exam/attempts/'.$attempt->id);
         $this->assertSame($snapshot, $attempt->fresh()->questions_snapshot);
         $this->assertDatabaseCount('exam_attempts', 1);

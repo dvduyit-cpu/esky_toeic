@@ -38,12 +38,10 @@ class CandidateController extends Controller
         ]);
     }
 
-    public function start(Request $request, ExamAccess $examAccess): RedirectResponse
+    public function start(ExamAccess $examAccess): RedirectResponse
     {
         abort_unless($examAccess->user_id === auth()->id(), 403);
-        $request->validate(['shuffle_reading' => 'sometimes|boolean']);
-        $shuffleReading = $request->boolean('shuffle_reading');
-        $attempt = DB::transaction(function () use ($examAccess, $shuffleReading) {
+        $attempt = DB::transaction(function () use ($examAccess) {
             $access = ExamAccess::whereKey($examAccess->id)->lockForUpdate()->firstOrFail();
             $this->assertAvailable($access);
             $current = $access->attempts()->whereNull('submitted_at')->latest()->lockForUpdate()->first();
@@ -60,7 +58,7 @@ class CandidateController extends Controller
             if ($questions->isEmpty()) {
                 throw ValidationException::withMessages(['access' => 'This exam has no questions. Please contact your administrator.']);
             }
-            if ($access->exam->exam_track === 'toeic' && $shuffleReading) {
+            if ($access->exam->exam_track === 'toeic' && $access->exam->shuffle_reading) {
                 $questions = \App\Support\ReadingQuestionOrder::shuffle($questions);
             }
             $expires = now()->addMinutes($access->exam->duration_minutes);

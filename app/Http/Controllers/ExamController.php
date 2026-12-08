@@ -29,12 +29,25 @@ class ExamController extends Controller
 
     private function data(Request $r): array
     {
-        $data = $r->validate(['title' => 'required|string|max:255', 'description' => 'nullable|string|max:10000', 'duration_minutes' => 'required|integer|between:5,360', 'subject_id' => [ExamTrack::current() === 'course' ? 'required' : 'nullable', Rule::exists('subjects', 'id')->where('is_active', true)]]);
+        $data = $r->validate(['title' => 'required|string|max:255', 'description' => 'nullable|string|max:10000', 'duration_minutes' => 'required|integer|between:5,360', 'shuffle_reading' => 'sometimes|boolean', 'subject_id' => [ExamTrack::current() === 'course' ? 'required' : 'nullable', Rule::exists('subjects', 'id')->where('is_active', true)]]);
+        if (ExamTrack::current() !== 'toeic') {
+            $data['shuffle_reading'] = false;
+        }
         if (ExamTrack::current() !== 'course') {
             $data['subject_id'] = null;
         }
 
 return $data;
+    }
+
+    public function shuffleReading(Request $request, Exam $exam)
+    {
+        $this->owner($exam);
+        abort_unless($exam->exam_track === 'toeic', 422);
+        $data = $request->validate(['shuffle_reading' => 'required|boolean']);
+        $exam->update($data);
+
+        return back()->with('success', 'Đã cập nhật trộn Reading cho các lượt thi bắt đầu sau này.');
     }
 
     public function store(Request $r)

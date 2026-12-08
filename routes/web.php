@@ -54,6 +54,7 @@ $management = function () {
     Route::post('/exams/{exam}/questions', [ExamController::class, 'attach']);
     Route::delete('/exams/{exam}/questions/{question}', [ExamController::class, 'detach']);
     Route::put('/exams/{exam}/status', [ExamController::class, 'status']);
+    Route::put('/exams/{exam}/shuffle-reading', [ExamController::class, 'shuffleReading']);
     Route::get('/results', [ResultController::class, 'index']);
     Route::get('/results/export', [ResultController::class, 'export']);
     Route::put('/results/{examAttempt}', [ResultController::class, 'grade']);

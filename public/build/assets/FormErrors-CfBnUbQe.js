@@ -1,1 +1,0 @@
-import{b as o,c as s,t as c,f as a,i as n}from"./app-CEwGus2m.js";const i={key:0,class:"notice error-notice",role:"alert"},_={__name:"FormErrors",props:{errors:Object},setup(r){const t=r,e=n(()=>Object.values(t.errors||{}));return(l,m)=>e.value.length?(o(),s("div",i,c(e.value.join(" · ")),1)):a("",!0)}};export{_};
