@@ -58,6 +58,9 @@ class CandidateController extends Controller
             if ($questions->isEmpty()) {
                 throw ValidationException::withMessages(['access' => 'This exam has no questions. Please contact your administrator.']);
             }
+            if ($access->exam->exam_track === 'toeic') {
+                $questions = \App\Support\ReadingQuestionOrder::shuffle($questions);
+            }
             $expires = now()->addMinutes($access->exam->duration_minutes);
             $dayEnd = $access->closesAt()->utc();
             if ($expires->greaterThan($dayEnd)) {

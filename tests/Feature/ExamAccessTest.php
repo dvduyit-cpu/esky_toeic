@@ -79,6 +79,29 @@ class ExamAccessTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'NEW002']);
     }
 
+    public function test_reading_order_is_saved_once_and_scoring_uses_question_ids(): void
+    {
+        $reading = collect();
+        foreach (range(1, 8) as $position) {
+            $question = Question::create(['part' => 5, 'content' => 'Reading '.$position, 'options' => ['A' => 'Correct', 'B' => 'Incorrect'], 'correct_option' => 'A', 'created_by' => $this->admin->id]);
+            $this->exam->questions()->attach($question->id, ['position' => $position + 1]);
+            $reading->push($question);
+        }
+        $access = $this->grant();
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start')->assertRedirect();
+        $attempt = ExamAttempt::firstOrFail();
+        $snapshot = $attempt->questions_snapshot;
+        $this->assertEqualsCanonicalizing($this->exam->questions->pluck('id')->all(), array_column($snapshot, 'id'));
+        $this->post('/exam/accesses/'.$access->id.'/start')->assertRedirect('/exam/attempts/'.$attempt->id);
+        $this->assertSame($snapshot, $attempt->fresh()->questions_snapshot);
+        $this->assertDatabaseCount('exam_attempts', 1);
+        $this->get('/exam/attempts/'.$attempt->id)->assertInertia(fn (Assert $page) => $page
+            ->where('questions.0.id', $snapshot[0]['id'])->where('questions.8.id', $snapshot[8]['id'])->missing('questions.0.correct_option'));
+        $answers = collect($snapshot)->mapWithKeys(fn ($question) => [$question['id'] => 'A'])->all();
+        $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => $answers])->assertRedirect();
+        $this->assertSame(9, $attempt->fresh()->correct_count);
+    }
+
     public function test_partial_autosaves_merge_only_changed_answers_and_validate_question_ids(): void
     {
         $second = Question::create(['part' => 7, 'content' => 'Second question', 'options' => ['A' => 'First', 'B' => 'Second'], 'correct_option' => 'B', 'created_by' => $this->admin->id]);
