@@ -79,6 +79,31 @@ class ExamAccessTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'NEW002']);
     }
 
+    public function test_unchecked_or_omitted_shuffle_preserves_original_order(): void
+    {
+        foreach (range(1, 8) as $position) {
+            $question = Question::create(['part' => 5, 'content' => 'Reading '.$position, 'options' => ['A' => 'One', 'B' => 'Two'], 'correct_option' => 'A', 'created_by' => $this->admin->id]);
+            $this->exam->questions()->attach($question->id, ['position' => $position + 1]);
+        }
+        $original = $this->exam->questions()->pluck('questions.id')->all();
+        $access = $this->grant(['max_attempts' => 2]);
+        $this->actingAs($this->student);
+        foreach ([[], ['shuffle_reading' => false]] as $data) {
+            $this->post('/exam/accesses/'.$access->id.'/start', $data)->assertRedirect();
+            $attempt = $access->attempts()->latest('id')->firstOrFail();
+            $this->assertSame($original, array_column($attempt->questions_snapshot, 'id'));
+            $attempt->finish();
+        }
+        $this->assertDatabaseCount('exam_attempts', 2);
+    }
+
+    public function test_shuffle_checkbox_rejects_invalid_values_before_starting(): void
+    {
+        $access = $this->grant();
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start', ['shuffle_reading' => 'invalid'])->assertSessionHasErrors('shuffle_reading');
+        $this->assertDatabaseCount('exam_attempts', 0);
+    }
+
     public function test_reading_order_is_saved_once_and_scoring_uses_question_ids(): void
     {
         $reading = collect();
@@ -88,11 +113,11 @@ class ExamAccessTest extends TestCase
             $reading->push($question);
         }
         $access = $this->grant();
-        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start')->assertRedirect();
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start', ['shuffle_reading' => true])->assertRedirect();
         $attempt = ExamAttempt::firstOrFail();
         $snapshot = $attempt->questions_snapshot;
         $this->assertEqualsCanonicalizing($this->exam->questions->pluck('id')->all(), array_column($snapshot, 'id'));
-        $this->post('/exam/accesses/'.$access->id.'/start')->assertRedirect('/exam/attempts/'.$attempt->id);
+        $this->post('/exam/accesses/'.$access->id.'/start', ['shuffle_reading' => false])->assertRedirect('/exam/attempts/'.$attempt->id);
         $this->assertSame($snapshot, $attempt->fresh()->questions_snapshot);
         $this->assertDatabaseCount('exam_attempts', 1);
         $this->get('/exam/attempts/'.$attempt->id)->assertInertia(fn (Assert $page) => $page
