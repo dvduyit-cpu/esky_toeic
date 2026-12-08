@@ -44,41 +44,6 @@ class ExamAccessTest extends TestCase
         return array_merge(['user_id' => $this->student->id, 'exam_id' => $this->exam->id, 'exam_date' => '2026-10-15', 'access_mode' => 'day', 'max_attempts' => 2], $attributes);
     }
 
-    public function test_bulk_grants_are_atomic_and_reject_duplicates_and_other_tracks(): void
-    {
-        $second = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
-        $data = $this->grantData();
-        unset($data['user_id']);
-        $data['user_ids'] = [$this->student->id, $second->id];
-        $this->actingAs($this->admin)->post('/manage/toeic/exam-accesses', $data)->assertSessionHasNoErrors();
-        $this->assertDatabaseCount('exam_accesses', 2);
-        $third = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
-        $data['user_ids'] = [$third->id, $second->id];
-        $this->post('/manage/toeic/exam-accesses', $data)->assertSessionHasErrors('exam_date');
-        $this->assertDatabaseMissing('exam_accesses', ['user_id' => $third->id]);
-        $other = User::factory()->create(['role' => 'student', 'exam_track' => 'vstep']);
-        $data['user_ids'] = [$third->id, $other->id];
-        $this->post('/manage/toeic/exam-accesses', $data)->assertSessionHasErrors('user_ids.1');
-        $data['user_ids'] = [$third->id, $third->id];
-        $this->post('/manage/toeic/exam-accesses', $data)->assertSessionHasErrors('user_ids.0');
-        $this->get('/manage/toeic/exam-accesses')->assertInertia(fn (Assert $page) => $page->has('granted_slots', 2));
-    }
-
-    public function test_account_creation_can_grant_a_session_and_rolls_back_invalid_schedule(): void
-    {
-        $data = ['name' => 'New candidate', 'email' => 'NEW001', 'role' => 'student', 'grant_now' => true,
-            'exam_id' => $this->exam->id, 'exam_date' => '2026-10-15', 'access_mode' => 'session',
-            'session_name' => 'Afternoon', 'start_time' => '14:00', 'end_time' => '16:00', 'max_attempts' => 2];
-        $this->actingAs($this->admin)->post('/manage/toeic/users', $data)->assertSessionHasNoErrors();
-        $user = User::where('email', 'NEW001')->firstOrFail();
-        $this->assertDatabaseHas('exam_accesses', ['user_id' => $user->id, 'exam_id' => $this->exam->id, 'access_mode' => 'session', 'start_time' => '14:00:00', 'max_attempts' => 2]);
-        $this->post('/manage/toeic/exam-accesses', $this->grantData(['user_id' => $user->id, 'access_mode' => 'session', 'session_name' => 'Afternoon', 'start_time' => '14:00', 'end_time' => '16:00']))->assertSessionHasErrors('exam_date');
-        $data['email'] = 'NEW002';
-        $data['end_time'] = '13:00';
-        $this->post('/manage/toeic/users', $data)->assertSessionHasErrors('end_time');
-        $this->assertDatabaseMissing('users', ['email' => 'NEW002']);
-    }
-
     public function test_partial_autosaves_merge_only_changed_answers_and_validate_question_ids(): void
     {
         $second = Question::create(['part' => 7, 'content' => 'Second question', 'options' => ['A' => 'First', 'B' => 'Second'], 'correct_option' => 'B', 'created_by' => $this->admin->id]);

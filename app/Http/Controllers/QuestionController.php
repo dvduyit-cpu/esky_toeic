@@ -133,7 +133,9 @@ return $data;
     public function updateGroup(Request $request, QuestionGroup $questionGroup)
     {
         $this->owner($questionGroup);
-        $questionGroup->update($this->groupData($request));
+        if ($questionGroup->questions()->exists()) {
+            return back()->withErrors(['group' => 'Nhóm đã có câu hỏi. Tạo nhóm mới để thay đổi tư liệu.']);
+        }$questionGroup->update($this->groupData($request));
 
         return back()->with('success', 'Đã sửa nhóm tư liệu.');
     }

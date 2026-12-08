@@ -640,20 +640,3 @@ body:has(.admin-exam-preview){overflow:hidden}
 .reading-group-navigation>span{text-align:center}
 .exam-watermark .brand-copy{text-align:center}
 @media(max-width:760px){.reading-group-navigation{flex-wrap:wrap}.reading-group-navigation>span{order:-1;width:100%}.reading-group-navigation>button{padding:8px;font-size:12px}}
-
-.rich-toolbar select{width:auto;min-height:30px;padding:4px 8px}
-.rich-editor-body{line-height:1.65;overflow-wrap:anywhere}
-.rich-editor-body:focus{outline:2px solid var(--theme-color,#2563eb)}
-.reading-passage-heading{flex-wrap:wrap}
-.rich-content [align="center"],.rich-editor-body [align="center"]{text-align:center}
-.rich-content [align="right"],.rich-editor-body [align="right"]{text-align:right}
-.rich-content [align="justify"],.rich-editor-body [align="justify"]{text-align:justify}
-.rich-content [align="left"],.rich-editor-body [align="left"]{text-align:left}
-
-.account-picker{border:1px solid var(--theme-border-strong,#afc1db);border-radius:8px;padding:12px}
-.account-picker-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:13px}
-.account-picker-list{max-height:280px;overflow:auto}
-.account-picker-option{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--theme-border,#e2e8f0);cursor:pointer}
-.account-picker-option input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}
-.account-picker-option span{display:grid;gap:3px;overflow-wrap:anywhere}
-.account-picker-option small{font-weight:normal}

@@ -34,15 +34,4 @@ class QuestionBankSectionsTest extends TestCase
         $this->get('/manage/vstep/questions?skill=listening')->assertInertia(fn (Assert $page) => $page
             ->has('questions.data', 1)->where('questions.data.0.exam_track', 'vstep'));
     }
-    public function test_owner_can_edit_material_already_used_by_questions(): void
-    {
-        $owner = User::factory()->create(['role' => 'teacher']);
-        $group = \App\Models\QuestionGroup::create(['exam_track' => 'toeic', 'part' => 6, 'title' => 'Letter', 'passage' => 'Old text', 'created_by' => $owner->id]);
-        Question::create(['exam_track' => 'toeic', 'part' => 6, 'question_group_id' => $group->id, 'content' => 'Choose', 'options' => ['A' => 'One'], 'correct_option' => 'A', 'created_by' => $owner->id]);
-        $payload = ['part' => 6, 'title' => 'Letter', 'passage' => '<p align="center"><strong>New text</strong></p>'];
-        $this->actingAs($owner)->put('/manage/toeic/question-groups/'.$group->id, $payload)->assertSessionHasNoErrors()->assertRedirect();
-        $this->assertSame($payload['passage'], $group->fresh()->passage);
-        $other = User::factory()->create(['role' => 'teacher']);
-        $this->actingAs($other)->put('/manage/toeic/question-groups/'.$group->id, $payload)->assertForbidden();
-    }
 }

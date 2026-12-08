@@ -34,7 +34,6 @@ class ExamAccessController extends Controller
                 ->latest()->paginate(15)->withQueryString(),
             'students' => User::where('exam_track', ExamTrack::current())->where('role', 'student')->where('is_active', true)->orderBy('name')->get(['id', 'name', 'email']),
             'exams' => Exam::where('exam_track', ExamTrack::current())->where('status', 'published')->withCount('questions')->orderBy('title')->get(['id', 'title']),
-            'granted_slots' => ExamAccess::whereHas('exam', fn ($q) => $q->where('exam_track', ExamTrack::current()))->whereDate('exam_date', '>=', now('Asia/Bangkok')->toDateString())->get(['user_id', 'exam_id', 'exam_date', 'access_mode', 'start_time']),
             'filters' => $filters,
             'today' => now('Asia/Bangkok')->toDateString(),
         ]);
@@ -43,28 +42,26 @@ class ExamAccessController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->admin();
-        $studentRule = Rule::exists('users', 'id')->where('role', 'student')->where('is_active', true)->where('exam_track', ExamTrack::current());
-        $data = $request->validate(\App\Support\ExamGrant::rules() + [
-            'user_id' => ['required_without:user_ids', 'nullable', 'integer', $studentRule],
-            'user_ids' => ['required_without:user_id', 'array', 'min:1', 'max:1000'],
-            'user_ids.*' => ['required', 'integer', 'distinct', $studentRule],
+        $data = $request->validate([
+            'user_id' => ['required', Rule::exists('users', 'id')->where('role', 'student')->where('is_active', true)->where('exam_track', ExamTrack::current())],
+            'exam_id' => ['required', Rule::exists('exams', 'id')->where('status', 'published')->where('exam_track', ExamTrack::current())],
+            'exam_date' => 'required|date_format:Y-m-d|after_or_equal:'.now('Asia/Bangkok')->toDateString(),
+            'max_attempts' => 'required|integer|between:1,100',
+            'access_mode' => 'required|in:day,session',
+            'session_name' => 'exclude_unless:access_mode,session|required|string|max:255',
+            'start_time' => 'exclude_unless:access_mode,session|required|date_format:H:i',
+            'end_time' => 'exclude_unless:access_mode,session|required|date_format:H:i|after:start_time',
         ]);
-        $ids = $data['user_ids'] ?? [$data['user_id']];
-        sort($ids);
-        unset($data['user_ids'], $data['user_id']);
         if ($data['access_mode'] === 'session') {
             $data['start_time'] .= ':00';
             $data['end_time'] .= ':00';
         }
-        DB::transaction(function () use ($data, $ids) {
-            foreach ($ids as $id) {
-                $data['user_id'] = $id;
-                User::whereKey($id)->lockForUpdate()->firstOrFail();
-                if (ExamAccess::where('user_id', $data['user_id'])->where('exam_id', $data['exam_id'])->whereDate('exam_date', $data['exam_date'])->where('access_mode', $data['access_mode'])->when($data['access_mode'] === 'session', fn ($query) => $query->where('start_time', $data['start_time']))->exists()) {
-                    throw ValidationException::withMessages(['exam_date' => 'Đã cấp đề thi này theo ngày hoặc ca đã chọn. Hãy chỉnh sửa lượt thi hiện có.']);
-                }
-                ExamAccess::create($data + ['created_by' => auth()->id()]);
+        DB::transaction(function () use ($data) {
+            User::whereKey($data['user_id'])->lockForUpdate()->firstOrFail();
+            if (ExamAccess::where('user_id', $data['user_id'])->where('exam_id', $data['exam_id'])->whereDate('exam_date', $data['exam_date'])->where('access_mode', $data['access_mode'])->when($data['access_mode'] === 'session', fn ($query) => $query->where('start_time', $data['start_time']))->exists()) {
+                throw ValidationException::withMessages(['exam_date' => 'Đã cấp đề thi này theo ngày hoặc ca đã chọn. Hãy chỉnh sửa lượt thi hiện có.']);
             }
+            ExamAccess::create($data + ['created_by' => auth()->id()]);
         });
 
         return back()->with('success', 'Đã cấp quyền thi theo ngày và số lượt.');
