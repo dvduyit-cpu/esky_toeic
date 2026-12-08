@@ -81,9 +81,19 @@ class UserController extends Controller
         $data = $r->validate(['name' => 'required|string|max:255', 'email' => ['required', 'string', $student ? 'regex:/^[a-zA-Z0-9_.@+\-]+$/' : 'email', 'max:255', Rule::unique('users')->where('login_scope', $scope)], 'password' => 'required|string|min:'.($student ? 4 : 12).'|max:128', 'role' => ['required', Rule::in($this->managed() ? ['student'] : ['admin', 'teacher', 'student'])], 'managed_tracks' => 'sometimes|array', 'managed_tracks.*' => ['string', Rule::in(array_keys(ExamTrack::all()))]]);
         $data['managed_tracks'] = $data['role'] === 'teacher' ? ($data['managed_tracks'] ?? ['toeic']) : null;
         $round = $this->roundSelection($r, $student);
-        DB::transaction(function () use ($data, $scope, $round) {
+        $r->validate(['grant_now' => ['sometimes', 'boolean']]);
+        $grant = $student && $r->boolean('grant_now') ? $r->validate(\App\Support\ExamGrant::rules()) : null;
+        if ($grant && $round) {
+            throw ValidationException::withMessages(['exam_round_id' => 'Chọn khóa thi hoặc cấp ngày/ca trực tiếp.']);
+        }
+        if ($grant && $grant['access_mode'] === 'session') {
+            $grant['start_time'] .= ':00';
+            $grant['end_time'] .= ':00';
+        }
+        DB::transaction(function () use ($data, $scope, $round, $grant) {
             $user = User::create($data + ['is_active' => true, 'exam_track' => ExamTrack::current(), 'login_scope' => $scope]);
             if ($round) $this->assignRound($user, $round);
+            if ($grant) ExamAccess::create($grant + ['user_id' => $user->id, 'created_by' => auth()->id()]);
         });
 
         return back()->with('success', $round ? 'Đã tạo tài khoản và cấp toàn bộ đề của đợt thi.' : 'Đã tạo tài khoản.');

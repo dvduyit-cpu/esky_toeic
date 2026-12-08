@@ -7,7 +7,7 @@ import { usePage } from '@inertiajs/vue3';
 import { groupQuestions, mediaUrl } from '../exam-paper';
 const props = defineProps({ section:Object, track:String, disabled:Boolean, currentQuestion:Number, watermark:String, recordingBase:String, editable:Boolean });
 const answers = defineModel({type:Object,default:()=>({})});
-const emit = defineEmits(['busy','edit']);
+const emit = defineEmits(['busy','edit','edit-material']);
 const paperRoot = ref(null);
 const page = usePage();
 const brand = computed(() => page.props?.branding?.software_name || 'E-SKY EXAM');
@@ -31,7 +31,7 @@ const answeredCount = computed(() => props.section?.questions.filter(question =>
     <nav v-if="pagedReading" class="reading-group-navigation" aria-label="Reading passages"><button class="secondary" :disabled="groupIndex===0" @click="moveGroup(-1)">← Previous passage</button><span>Passage {{groupIndex+1}} / {{groups.length}} · Questions {{visibleGroups[0]?.questions[0].number}}–{{visibleGroups[0]?.questions.at(-1).number}}</span><button class="secondary" :disabled="groupIndex===groups.length-1" @click="moveGroup(1)">Next passage →</button></nav>
     <div v-for="group in visibleGroups" :key="group.questions[0].id" class="exam-question-group" :class="{ 'reading-split': group.split, 'listening-row': isListening }">
      <aside v-if="group.split" class="reading-passage-panel" :aria-label="'Material for questions '+group.questions[0].number+' to '+group.questions[group.questions.length-1].number">
-      <header class="reading-passage-heading"><strong>Source material</strong><span>Question {{group.questions[0].number}}–{{group.questions[group.questions.length-1].number}}</span></header>
+      <header class="reading-passage-heading"><strong>Source material</strong><button v-if="editable" type="button" class="secondary" @click="emit('edit-material',group.questions[0])">Sửa tư liệu</button><span>Question {{group.questions[0].number}}–{{group.questions[group.questions.length-1].number}}</span></header>
       <div class="reading-passage-body"><div v-if="watermark" class="exam-watermark" aria-hidden="true"><span class="brand-copy"><strong>{{brand}}</strong><small>{{watermark}}</small></span></div><RichContent v-if="group.passage" class="passage" :value="group.passage"/><template v-if="mediaUrl(group.media_path)"><audio v-if="/\.(mp3|wav|ogg)$/i.test(group.media_path)" :src="mediaUrl(group.media_path)" controls preload="none"/><QuestionImage v-else :max-height="isListening ? '220px' : undefined" :src="mediaUrl(group.display_media_path || group.media_path)" alt="Source material" class="question-image"/></template></div>
      </aside>
      <div class="reading-answer-panel">
