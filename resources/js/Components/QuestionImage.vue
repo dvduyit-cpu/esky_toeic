@@ -1,9 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { imageBounds } from '../image-bounds';
+import { readyExamMedia } from '../exam-media-loader';
 const props=defineProps({src:String,alt:{type:String,default:'Question material'},maxHeight:String});
 const crop=ref(null),failed=ref(false);
 const cache=imageCache;
+const imageSource=computed(()=>readyExamMedia.get(props.src) || props.src);
+watch(imageSource,()=>{failed.value=false;});
 watch(()=>props.src,()=>{crop.value=cache.get(props.src)||null;failed.value=false;},{immediate:true});
 const frameStyle=computed(()=>{
  const ratio=crop.value?.ratio || 4/3;
@@ -41,4 +44,4 @@ function loaded(event){
 <script>
 const imageCache=new Map();
 </script>
-<template><div class="trimmed-question-image" :style="frameStyle"><img v-if="!failed" :src="src" :alt="alt" loading="lazy" decoding="async" :style="imageStyle" @load="loaded" @error="failed=true"/><span v-else role="status">Image unavailable</span></div></template>
+<template><div class="trimmed-question-image" :style="frameStyle"><img v-if="!failed" :src="imageSource" :alt="alt" loading="eager" decoding="async" :style="imageStyle" @load="loaded" @error="failed=true"/><span v-else role="status">Image unavailable</span></div></template>

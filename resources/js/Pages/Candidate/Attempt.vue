@@ -8,9 +8,28 @@ import { scrollToExamQuestion } from '../../exam-paper';
 import ExamPaper from '../../Components/ExamPaper.vue';
 import CandidateLayout from '../../Layouts/CandidateLayout.vue';
 import ExamGuard from '../../Components/ExamGuard.vue';
+import { mediaUrl } from '../../exam-paper';
+import { preloadExamMedia, releaseExamMedia } from '../../exam-media-loader';
 const props = defineProps({ attempt: Object, exam: Object, questions: Array, server_time: String });
+const mediaUrls = [...new Set(props.questions.map(question => mediaUrl(question.display_media_path || question.media_path)).filter(Boolean))];
+const mediaProgress = ref({completed:0,total:mediaUrls.length,failed:[]});
+const mediaLoading = ref(false), mediaReady = ref(mediaUrls.length === 0);
+let mediaController;
+async function prepareMedia() {
+ if (mediaLoading.value) return;
+ mediaLoading.value = true;
+ mediaReady.value = false;
+ mediaController = new AbortController();
+ try {
+  const failed = await preloadExamMedia(mediaUrls, {signal:mediaController.signal,onProgress:value=>mediaProgress.value=value});
+  mediaReady.value = !mediaController.signal.aborted && failed.length === 0;
+ } finally { mediaLoading.value = false; }
+}
+onMounted(() => { if (!props.attempt.submitted_at) prepareMedia(); });
+onUnmounted(() => { mediaController?.abort(); releaseExamMedia(mediaUrls); });
 const {context,candidateBase,page}=useExamContext(); const submitOpen=ref(false),recordingBusy=ref({}); const hasPendingRecording=computed(()=>Object.values(recordingBusy.value).some(Boolean));
 const examHeader = ref(null);
+const examPaper = ref(null);
 const headerHeight = ref(100);
 const partTabs = ref(null), partsHeight = ref(88);
 let headerObserver;
@@ -23,6 +42,10 @@ onMounted(() => {
  if (partTabs.value) headerObserver.observe(partTabs.value);
 });
 onUnmounted(() => headerObserver?.disconnect());
+const flagStorageKey = 'exam-flags:'+props.attempt.id;
+const flags = ref({});
+try { const saved=JSON.parse(localStorage.getItem(flagStorageKey)||'{}'); if(saved && typeof saved==='object' && !Array.isArray(saved)) flags.value=saved; } catch {}
+watch(flags, value => { try { localStorage.setItem(flagStorageKey,JSON.stringify(value)); } catch {} }, {deep:true});
 const answers = ref({ ...(props.attempt.answers || {}) });
 const partNames = ['Photographs', 'Question–Response', 'Conversations', 'Short Talks', 'Incomplete Sentences', 'Text Completion', 'Reading Comprehension'];
 const numberedQuestions = computed(() => props.questions.map((question, index) => ({ ...question, number: index + 1 })));
@@ -91,7 +114,7 @@ onUnmounted(() => { if (saveStatus.value === 'Pending save…' && !props.attempt
 </script>
 <template><Head :title="exam.title" /><CandidateLayout>
  <template v-if="attempt.submitted_at"><div class="card result-card submission-receipt"><span class="result-icon">✓</span><div class="eyebrow">SUBMITTED SUCCESSFULLY</div><h1>{{ exam.title }}</h1><p class="muted">Attempt {{ attempt.attempt_number }}</p><p>Your answers have been recorded. Your administrator will provide the results.</p><Link :href="candidateBase" class="btn">Back to exams</Link></div></template>
- <template v-else><ExamGuard :submit-error="error" @violation="submit(false)" :submitting="sending" :submit-url="candidateBase+'/attempts/'+attempt.id+'/submit'" @submit="submit(true)"><div class="exam-workspace" :style="{'--exam-header-height':headerHeight+'px','--exam-parts-height':partsHeight+'px'}">
+ <template v-else><ExamGuard :media-ready="mediaReady" :media-loading="mediaLoading" :media-progress="mediaProgress" @retry-media="prepareMedia" :submit-error="error" @violation="submit(false)" :submitting="sending" :submit-url="candidateBase+'/attempts/'+attempt.id+'/submit'" @submit="submit(true)"><div class="exam-workspace" :style="{'--exam-header-height':headerHeight+'px','--exam-parts-height':partsHeight+'px'}">
   <header ref="examHeader" class="attempt-toolbar exam-fixed-header" aria-label="Candidate and exam details">
    <div class="exam-candidate-name"><small class="exam-role">Role: {{ ({admin:"Administrator",teacher:"Teacher",student:"Candidate"})[page.props.auth.user.role] || "Candidate" }}</small><span>Full name</span><strong>{{page.props.auth.user.name}}</strong></div>
    <div class="exam-candidate-number"><span>Candidate ID</span><strong>{{page.props.auth.user.email}}</strong></div>
@@ -105,11 +128,11 @@ onUnmounted(() => { if (saveStatus.value === 'Pending save…' && !props.attempt
   <div v-if="error" class="notice error-notice" role="alert">{{ error }}</div>
   <nav ref="partTabs" class="exam-part-tabs" :style="{'--exam-part-count':sections.length}" aria-label="Exam parts"><button v-for="section in sections" :key="section.key" type="button" :disabled="hasPendingRecording" :class="{ active: activePart === section.key }" :aria-pressed="activePart === section.key" @click="activePart = section.key"><strong>{{ section.label }}</strong><span v-if="context.slug!=='toeic'">{{ section.name }}</span><small>{{ section.questions.length }} questions</small></button></nav>
   <div class="exam-columns"><div class="exam-paper">
-   <KeepAlive :max="7"><ExamPaper :key="activePart" :section="activeSection" :track="context.slug" v-model="answers" :disabled="sending || remaining === 0" :current-question="currentQuestion" :watermark="page.props.auth.user.name+' - #'+attempt.id" :recording-base="candidateBase+'/attempts/'+attempt.id+'/recordings'" @busy="(id,value)=>recordingBusy[id]=value" @select="currentQuestion=$event"/></KeepAlive>
-   <div class="exam-part-navigation"><button class="secondary" :disabled="hasPendingRecording || sections.findIndex(section => section.key === activePart) === 0" @click="activePart = sections[sections.findIndex(section => section.key === activePart) - 1].key">← Previous part</button><span>{{ activeSection?.label }}</span><button class="secondary" :disabled="hasPendingRecording || sections.findIndex(section => section.key === activePart) === sections.length - 1" @click="activePart = sections[sections.findIndex(section => section.key === activePart) + 1].key">Next part →</button></div>
+   <KeepAlive :max="7"><ExamPaper ref="examPaper" :key="activePart" :section="activeSection" :track="context.slug" v-model="answers" v-model:flags="flags" :disabled="sending || remaining === 0" :current-question="currentQuestion" :watermark="page.props.auth.user.name+' - #'+attempt.id" :recording-base="candidateBase+'/attempts/'+attempt.id+'/recordings'" @busy="(id,value)=>recordingBusy[id]=value" @select="currentQuestion=$event"/></KeepAlive>
+   <div class="exam-part-navigation"><button class="secondary" :disabled="hasPendingRecording || sections.findIndex(section => section.key === activePart) === 0" @click="activePart = sections[sections.findIndex(section => section.key === activePart) - 1].key">← Previous part</button><button v-if="examPaper?.passageNavigation.visible" type="button" class="secondary" :disabled="examPaper.passageNavigation.index===0" @click="examPaper.moveGroup(-1)">&larr; Previous passage</button><span>{{ activeSection?.label }}<template v-if="examPaper?.passageNavigation.visible"> &middot; Passage {{examPaper.passageNavigation.index+1}} / {{examPaper.passageNavigation.total}}</template></span><button v-if="examPaper?.passageNavigation.visible" type="button" class="secondary" :disabled="examPaper.passageNavigation.index>=examPaper.passageNavigation.total-1" @click="examPaper.moveGroup(1)">Next passage &rarr;</button><button class="secondary" :disabled="hasPendingRecording || sections.findIndex(section => section.key === activePart) === sections.length - 1" @click="activePart = sections[sections.findIndex(section => section.key === activePart) + 1].key">Next part →</button></div>
   </div>
-  <aside class="exam-navigator" aria-label="Question navigation"><div class="exam-nav-title"><h2>Answer sheet</h2><strong>{{ progress }}%</strong></div><p>Answered <strong>{{ count }}</strong> / {{ questions.length }} questions</p><div class="exam-progress" role="progressbar" :aria-valuenow="count" :aria-valuemax="questions.length" :aria-valuemin="0" aria-label="Answered questions"><span :style="{ width: progress + '%' }"></span></div><div class="exam-nav-legend"><span><i class="done"></i>Answered</span><span><i></i>Unanswered</span></div>
-   <div class="exam-nav-parts"><div v-for="section in sections" :key="section.key" class="exam-nav-part"><button class="exam-nav-part-title" :disabled="hasPendingRecording" :aria-pressed="activePart === section.key" @click="activePart = section.key"><strong>{{ section.label }}</strong><span>{{ sectionAnswered(section) }}/{{ section.questions.length }}</span></button><div class="exam-question-grid"><button v-for="question in section.questions" :key="question.id" :class="{ answered: !!answers[question.id], current: currentQuestion === question.id }" :aria-label="'Question ' + question.number + (answers[question.id] ? ', Answered' : ', unanswered')" :aria-current="currentQuestion === question.id ? 'location' : undefined" @click="goToQuestion(section, question)">{{ question.number }}</button></div></div></div>
+  <aside class="exam-navigator" aria-label="Question navigation"><div class="exam-nav-title"><h2>Answer sheet</h2><strong>{{ progress }}%</strong></div><p>Answered <strong>{{ count }}</strong> / {{ questions.length }} questions</p><div class="exam-progress" role="progressbar" :aria-valuenow="count" :aria-valuemax="questions.length" :aria-valuemin="0" aria-label="Answered questions"><span :style="{ width: progress + '%' }"></span></div><div class="exam-nav-legend"><span><i class="done"></i>Answered</span><span><i></i>Unanswered</span><span><i class="flagged"></i>Flagged</span></div>
+   <div class="exam-nav-parts"><div v-for="section in sections" :key="section.key" class="exam-nav-part"><button class="exam-nav-part-title" :disabled="hasPendingRecording" :aria-pressed="activePart === section.key" @click="activePart = section.key"><strong>{{ section.label }}</strong><span>{{ sectionAnswered(section) }}/{{ section.questions.length }}</span></button><div class="exam-question-grid"><button v-for="question in section.questions" :key="question.id" :class="{ answered: !!answers[question.id], current: currentQuestion === question.id, flagged: !!flags[question.id] }" :aria-label="'Question ' + question.number + (answers[question.id] ? ', Answered' : ', unanswered') + (flags[question.id] ? ', Flagged' : '')" :aria-current="currentQuestion === question.id ? 'location' : undefined" @click="goToQuestion(section, question)">{{ question.number }}</button></div></div></div>
    <button class="exam-submit" :disabled="sending || hasPendingRecording" @click="submit(true)">{{ sending ? 'Submitting…' : 'Submit exam' }}</button>
   </aside></div>
 
