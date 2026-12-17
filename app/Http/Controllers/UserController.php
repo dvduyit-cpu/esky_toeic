@@ -142,20 +142,45 @@ class UserController extends Controller
     public function bulkDestroy(Request $request)
     {
         $this->admin();
-        $data = $request->validate(['ids' => 'required|array|min:1|max:1000', 'ids.*' => 'required|integer|distinct', 'type' => 'required|in:student,staff']);
+        $data = $request->validate(['ids' => 'required|array|min:1|max:1000', 'ids.*' => 'required|integer|distinct', 'type' => 'required|in:student,staff', 'delete_history' => 'sometimes|boolean']);
         $student = $this->managed() || $data['type'] === 'student';
         return DB::transaction(function () use ($data, $student) {
             $users = User::whereIn('id', $data['ids'])->whereIn('role', $student ? ['student'] : ['admin', 'teacher'])
                 ->when($student, fn ($query) => $query->where('exam_track', ExamTrack::current()))->orderBy('id')->lockForUpdate()->get();
             abort_unless($users->count() === count($data['ids']), 404);
             foreach ($users as $user) {
-                if ($user->id === auth()->id() || $this->hasHistory($user)) {
+                $deleteHistory = $user->role === 'student' && ($data['delete_history'] ?? false);
+                if ($user->id === auth()->id() || ($deleteHistory ? $this->hasCreatedData($user) : $this->hasHistory($user))) {
                     throw ValidationException::withMessages(['delete' => 'Chưa xóa tài khoản nào. Danh sách có tài khoản đang đăng nhập hoặc đã có dữ liệu. Hãy bỏ chọn các tài khoản đó; có thể khóa để giữ lịch sử.']);
                 }
             }
-            foreach ($users as $user) $user->delete();
-            return back()->with('success', 'Đã xóa '.$users->count().' tài khoản chưa sử dụng.');
+            foreach ($users as $user) {
+                if ($user->role === 'student' && ($data['delete_history'] ?? false)) {
+                    $accesses = ExamAccess::where('user_id', $user->id)->orderBy('id')->lockForUpdate()->get();
+                    $recordings = [];
+                    foreach ($accesses as $access) {
+                        foreach ($access->attempts()->lockForUpdate()->get() as $attempt) {
+                            foreach ($attempt->recordings ?? [] as $path) {
+                                if (is_string($path) && preg_match('~\Aexam-recordings/[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+\z~', $path)) $recordings[] = $path;
+                            }
+                            $attempt->delete();
+                        }
+                        $access->delete();
+                    }
+                    DB::afterCommit(function () use ($recordings) {
+                        if ($recordings) \Illuminate\Support\Facades\Storage::disk('local')->delete($recordings);
+                    });
+                }
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+                $user->delete();
+            }
+            return back()->with('success', 'Đã xóa '.$users->count().' tài khoản'.(($data['delete_history'] ?? false) ? ' cùng quyền thi và bài làm.' : ' chưa sử dụng.'));
         });
+    }
+
+    private function hasCreatedData(User $user): bool
+    {
+        return ExamAccess::where('created_by', $user->id)->where('user_id', '!=', $user->id)->exists() || ExamRound::where('created_by', $user->id)->exists() || Exam::where('created_by', $user->id)->exists() || Question::where('created_by', $user->id)->exists() || QuestionGroup::where('created_by', $user->id)->exists();
     }
 
     private function hasHistory(User $user): bool
@@ -163,9 +188,13 @@ class UserController extends Controller
         return ExamAccess::where('user_id', $user->id)->orWhere('created_by', $user->id)->exists() || ExamRound::where('created_by', $user->id)->exists() || Exam::where('created_by', $user->id)->exists() || Question::where('created_by', $user->id)->exists() || QuestionGroup::where('created_by', $user->id)->exists();
     }
 
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
         $this->admin();
+        if ($user->role === 'student' && $request->boolean('delete_history')) {
+            $request->merge(['ids' => [$user->id], 'type' => 'student']);
+            return $this->bulkDestroy($request);
+        }
         if ($user->id === auth()->id()) {
             return back()->withErrors(['delete' => 'Không thể xóa tài khoản đang đăng nhập.']);
         }if ($this->hasHistory($user)) {

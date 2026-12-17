@@ -83,4 +83,27 @@ class BulkDeleteTest extends TestCase
         $this->assertModelMissing($first);
         $this->assertModelExists($second);
     }
+
+    public function test_explicit_student_deletion_removes_history_but_preserves_exam_and_other_students(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $student = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
+        $other = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
+        $access = $this->grant($admin, $student);
+        $examId = $access->exam_id;
+        $otherAccess = ExamAccess::create(['user_id' => $other->id, 'exam_id' => $examId, 'exam_date' => now()->toDateString(), 'access_mode' => 'day', 'max_attempts' => 1, 'created_by' => $admin->id]);
+        $attempt = $access->attempts()->create(['attempt_number' => 1, 'started_at' => now(), 'expires_at' => now()->addHour(), 'questions_snapshot' => [], 'answers' => []]);
+        $this->actingAs($admin)->delete('/manage/toeic/users/bulk', ['ids' => [$student->id], 'type' => 'student', 'delete_history' => true])->assertSessionHasNoErrors();
+        $this->assertModelMissing($student);
+        $this->assertModelMissing($access);
+        $this->assertModelMissing($attempt);
+        $this->assertModelExists($other);
+        $this->assertModelExists($otherAccess);
+        $this->assertDatabaseHas('exams', ['id' => $examId]);
+        $this->delete('/manage/toeic/users/'.$other->id, ['delete_history' => true])->assertSessionHasNoErrors();
+        $this->assertModelMissing($other);
+        $this->assertModelMissing($otherAccess);
+        $this->delete('/users/bulk', ['ids' => [$admin->id], 'type' => 'staff', 'delete_history' => true])->assertSessionHasErrors('delete');
+        $this->assertModelExists($admin);
+    }
 }
