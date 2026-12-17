@@ -673,3 +673,7 @@ body:has(.admin-exam-preview){overflow:hidden}
 .management-table td>.actions{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));align-items:stretch;gap:8px}
 .management-table td>.actions>button{width:100%;min-height:40px;margin:0}
 @media(max-width:640px){.bulk-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bulk-actions>[role=status]{grid-column:1/-1;grid-row:1}.bulk-actions>button{padding:9px 10px}}
+
+.bulk-actions-users{grid-template-columns:minmax(160px,1fr) minmax(90px,.65fr) repeat(2,minmax(140px,1fr))}
+@media(max-width:760px){.bulk-actions-users{grid-template-columns:repeat(3,minmax(0,1fr))}.bulk-actions-users>[role=status]{grid-column:1/-1;grid-row:1}.bulk-actions-users>button{padding:9px 8px}}
+@media(max-width:420px){.bulk-actions-users{grid-template-columns:repeat(2,minmax(0,1fr))}.bulk-actions-users>button:first-child{grid-column:1/-1}}

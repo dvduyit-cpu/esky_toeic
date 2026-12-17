@@ -122,6 +122,23 @@ class UserController extends Controller
         return back()->with('success', 'Đã cập nhật tài khoản.');
     }
 
+    public function bulkLock(Request $request)
+    {
+        $this->admin();
+        $data = $request->validate(['ids' => 'required|array|min:1|max:1000', 'ids.*' => 'required|integer|distinct', 'type' => 'required|in:student,staff']);
+        $student = $this->managed() || $data['type'] === 'student';
+        return DB::transaction(function () use ($data, $student) {
+            $users = User::whereIn('id', $data['ids'])->whereIn('role', $student ? ['student'] : ['admin', 'teacher'])
+                ->when($student, fn ($query) => $query->where('exam_track', ExamTrack::current()))->orderBy('id')->lockForUpdate()->get();
+            abort_unless($users->count() === count($data['ids']), 404);
+            if ($users->contains('id', auth()->id())) {
+                throw ValidationException::withMessages(['lock' => 'Chưa khóa tài khoản nào. Hãy bỏ chọn tài khoản đang đăng nhập.']);
+            }
+            foreach ($users as $user) $user->update(['is_active' => false]);
+            return back()->with('success', 'Đã khóa '.$users->count().' tài khoản. Lịch sử thi được giữ nguyên.');
+        });
+    }
+
     public function bulkDestroy(Request $request)
     {
         $this->admin();

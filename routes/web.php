@@ -30,6 +30,7 @@ $management = function () {
     Route::get('/users/import-template', [UserController::class, 'importTemplate']);
     Route::post('/users/import', [UserController::class, 'import']);
     Route::post('/exam-rounds', [UserController::class, 'storeRound']);
+    Route::put('/users/bulk-lock', [UserController::class, 'bulkLock']);
     Route::put('/users/{user}', [UserController::class, 'update']);
     Route::delete('/users/bulk', [UserController::class, 'bulkDestroy']);
     Route::delete('/users/{user}', [UserController::class, 'destroy']);
