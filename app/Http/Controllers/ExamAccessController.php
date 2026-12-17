@@ -122,6 +122,26 @@ class ExamAccessController extends Controller
         return back()->with('success', 'Đã cập nhật quyền thi.');
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $this->admin();
+        $data = $request->validate(['ids' => 'required|array|min:1|max:1000', 'ids.*' => 'required|integer|distinct']);
+        return DB::transaction(function () use ($data) {
+            $accesses = ExamAccess::whereIn('id', $data['ids'])
+                ->whereHas('exam', fn ($query) => $query->where('exam_track', ExamTrack::current()))
+                ->whereHas('user', fn ($query) => $query->where('exam_track', ExamTrack::current()))
+                ->orderBy('id')->lockForUpdate()->get();
+            abort_unless($accesses->count() === count($data['ids']), 404);
+            foreach ($accesses as $access) {
+                if ($access->attempts()->exists()) {
+                    throw ValidationException::withMessages(['delete' => 'Chưa xóa quyền thi nào. Danh sách có quyền đã phát sinh bài làm. Hãy bỏ chọn quyền đó hoặc thu hồi quyền để giữ lịch sử.']);
+                }
+            }
+            foreach ($accesses as $access) $access->delete();
+            return back()->with('success', 'Đã xóa '.$accesses->count().' quyền thi chưa sử dụng.');
+        });
+    }
+
     public function destroy(ExamAccess $examAccess)
     {
         $this->admin();

@@ -1,0 +1,1 @@
+import{w as u,i,h as o}from"./app-B0az-0u0.js";function s(e){const l=o([]),a=i(()=>e().length>0&&e().every(t=>l.value.includes(t.id)));function n(){l.value=a.value?[]:e().map(t=>t.id)}function c(){l.value=[]}return u(e,c),{selectedIds:l,allSelected:a,toggleAll:n,clearSelection:c}}export{s as u};

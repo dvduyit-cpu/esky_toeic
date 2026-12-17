@@ -1,0 +1,63 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Exam;
+use App\Models\ExamAccess;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class BulkDeleteTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function grant(User $admin, User $student): ExamAccess
+    {
+        $exam = Exam::create(['title' => 'Exam', 'exam_track' => 'toeic', 'status' => 'draft', 'duration_minutes' => 120, 'created_by' => $admin->id]);
+        return ExamAccess::create(['user_id' => $student->id, 'exam_id' => $exam->id, 'exam_date' => now()->toDateString(), 'access_mode' => 'day', 'max_attempts' => 1, 'created_by' => $admin->id]);
+    }
+
+    public function test_bulk_users_enforces_scope_role_and_history_atomically(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $students = User::factory()->count(2)->create(['role' => 'student', 'exam_track' => 'toeic']);
+        $other = User::factory()->create(['role' => 'student', 'exam_track' => 'vstep']);
+        $url = '/manage/toeic/users/bulk';
+        $ids = $students->pluck('id')->all();
+        $this->actingAs($students[0])->delete($url, ['ids' => $ids, 'type' => 'student'])->assertForbidden();
+        $this->actingAs($admin)->delete($url, ['ids' => [$ids[0], $other->id], 'type' => 'student'])->assertNotFound();
+        $this->assertModelExists($students[0]);
+        $access = $this->grant($admin, $students[1]);
+        $this->delete($url, ['ids' => $ids, 'type' => 'student'])->assertSessionHasErrors('delete');
+        $this->assertModelExists($students[0]);
+        $this->assertModelExists($students[1]);
+        $access->delete();
+        $this->delete($url, ['ids' => $ids, 'type' => 'student'])->assertSessionHasNoErrors();
+        foreach ($students as $student) $this->assertModelMissing($student);
+        $this->assertModelExists($other);
+        $this->delete('/users/bulk', ['ids' => [$admin->id], 'type' => 'staff'])->assertSessionHasErrors('delete');
+        $this->assertModelExists($admin);
+    }
+
+    public function test_bulk_accesses_preserves_attempts_and_rejects_invalid_selections(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $student = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
+        $first = $this->grant($admin, $student);
+        $second = $this->grant($admin, $student);
+        $attempt = $second->attempts()->create(['attempt_number' => 1, 'started_at' => now(), 'expires_at' => now()->addHour(), 'questions_snapshot' => [], 'answers' => []]);
+        $url = '/manage/toeic/exam-accesses/bulk';
+        $ids = [$first->id, $second->id];
+        $this->actingAs($admin)->delete($url, ['ids' => []])->assertSessionHasErrors('ids');
+        $this->delete($url, ['ids' => [$first->id, $first->id]])->assertSessionHasErrors('ids.0');
+        $this->delete('/manage/vstep/exam-accesses/bulk', ['ids' => $ids])->assertNotFound();
+        $this->delete($url, ['ids' => $ids])->assertSessionHasErrors('delete');
+        $this->assertModelExists($first);
+        $this->assertModelExists($second);
+        $this->assertModelExists($attempt);
+        $this->delete($url, ['ids' => [$first->id]])->assertSessionHasNoErrors();
+        $this->assertModelMissing($first);
+        $this->assertModelExists($second);
+    }
+}

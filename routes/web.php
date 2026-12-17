@@ -31,10 +31,12 @@ $management = function () {
     Route::post('/users/import', [UserController::class, 'import']);
     Route::post('/exam-rounds', [UserController::class, 'storeRound']);
     Route::put('/users/{user}', [UserController::class, 'update']);
+    Route::delete('/users/bulk', [UserController::class, 'bulkDestroy']);
     Route::delete('/users/{user}', [UserController::class, 'destroy']);
     Route::get('/exam-accesses', [ExamAccessController::class, 'index']);
     Route::post('/exam-accesses', [ExamAccessController::class, 'store']);
     Route::put('/exam-accesses/{examAccess}', [ExamAccessController::class, 'update']);
+    Route::delete('/exam-accesses/bulk', [ExamAccessController::class, 'bulkDestroy']);
     Route::delete('/exam-accesses/{examAccess}', [ExamAccessController::class, 'destroy']);
     Route::get('/questions', [QuestionController::class, 'index']);
     Route::post('/questions', [QuestionController::class, 'store']);

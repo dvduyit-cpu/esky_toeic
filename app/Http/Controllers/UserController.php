@@ -122,12 +122,36 @@ class UserController extends Controller
         return back()->with('success', 'Đã cập nhật tài khoản.');
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $this->admin();
+        $data = $request->validate(['ids' => 'required|array|min:1|max:1000', 'ids.*' => 'required|integer|distinct', 'type' => 'required|in:student,staff']);
+        $student = $this->managed() || $data['type'] === 'student';
+        return DB::transaction(function () use ($data, $student) {
+            $users = User::whereIn('id', $data['ids'])->whereIn('role', $student ? ['student'] : ['admin', 'teacher'])
+                ->when($student, fn ($query) => $query->where('exam_track', ExamTrack::current()))->orderBy('id')->lockForUpdate()->get();
+            abort_unless($users->count() === count($data['ids']), 404);
+            foreach ($users as $user) {
+                if ($user->id === auth()->id() || $this->hasHistory($user)) {
+                    throw ValidationException::withMessages(['delete' => 'Chưa xóa tài khoản nào. Danh sách có tài khoản đang đăng nhập hoặc đã có dữ liệu. Hãy bỏ chọn các tài khoản đó; có thể khóa để giữ lịch sử.']);
+                }
+            }
+            foreach ($users as $user) $user->delete();
+            return back()->with('success', 'Đã xóa '.$users->count().' tài khoản chưa sử dụng.');
+        });
+    }
+
+    private function hasHistory(User $user): bool
+    {
+        return ExamAccess::where('user_id', $user->id)->orWhere('created_by', $user->id)->exists() || ExamRound::where('created_by', $user->id)->exists() || Exam::where('created_by', $user->id)->exists() || Question::where('created_by', $user->id)->exists() || QuestionGroup::where('created_by', $user->id)->exists();
+    }
+
     public function destroy(User $user)
     {
         $this->admin();
         if ($user->id === auth()->id()) {
             return back()->withErrors(['delete' => 'Không thể xóa tài khoản đang đăng nhập.']);
-        }if (ExamAccess::where('user_id', $user->id)->orWhere('created_by', $user->id)->exists() || ExamRound::where('created_by', $user->id)->exists() || Exam::where('created_by', $user->id)->exists() || Question::where('created_by', $user->id)->exists() || QuestionGroup::where('created_by', $user->id)->exists()) {
+        }if ($this->hasHistory($user)) {
             return back()->withErrors(['delete' => 'Tài khoản đã có dữ liệu. Hãy khóa tài khoản để giữ lịch sử.']);
         }$user->delete();
 
