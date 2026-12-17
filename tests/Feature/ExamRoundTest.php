@@ -15,6 +15,45 @@ class ExamRoundTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_rounds_can_be_edited_and_deleted_with_track_and_assignment_protection(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $exam = $this->exam();
+        $payload = ['name' => 'Original', 'exam_id' => $exam->id, 'exam_date' => now('Asia/Bangkok')->addDay()->toDateString(), 'access_mode' => 'day', 'max_attempts' => 1];
+        $this->post('/manage/toeic/exam-rounds', $payload)->assertSessionHasNoErrors();
+        $round = ExamRound::firstOrFail();
+        $url = '/manage/toeic/exam-rounds/'.$round->id;
+        $this->put($url, array_replace($payload, ['name' => 'Updated', 'max_attempts' => 2]))->assertSessionHasNoErrors();
+        $this->assertSame('Updated', $round->fresh()->name);
+        $this->delete('/manage/vstep/exam-rounds/'.$round->id)->assertNotFound();
+        $student = User::factory()->create(['role' => 'student']);
+        $access = ExamAccess::create(['user_id' => $student->id, 'exam_id' => $exam->id, 'exam_round_id' => $round->id, 'exam_date' => $payload['exam_date'], 'access_mode' => 'day', 'max_attempts' => 2, 'created_by' => auth()->id()]);
+        $this->put($url, ['name' => 'Renamed'])->assertSessionHasNoErrors();
+        $this->put($url, array_replace($payload, ['max_attempts' => 3]))->assertSessionHasErrors('round');
+        $this->delete($url)->assertSessionHasErrors('delete');
+        $this->assertModelExists($access);
+        $access->delete();
+        $this->delete($url)->assertSessionHasNoErrors();
+        $this->assertModelMissing($round);
+        $this->assertModelExists($exam);
+    }
+
+    public function test_round_students_are_scoped_searchable_and_admin_only(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+        $exam = $this->exam();
+        $this->post('/manage/toeic/exam-rounds', ['name' => 'Roster', 'exam_id' => $exam->id, 'exam_date' => now('Asia/Bangkok')->addDay()->toDateString(), 'access_mode' => 'day', 'max_attempts' => 1]);
+        $round = ExamRound::firstOrFail();
+        $url = '/manage/toeic/exam-rounds/'.$round->id.'/students';
+        $this->getJson($url)->assertOk()->assertJsonPath('total', 0);
+        $this->post('/manage/toeic/users', ['name' => 'Roster Student', 'email' => 'ROSTER01', 'role' => 'student', 'exam_round_id' => $round->id, 'national_id' => '001234567890'])->assertSessionHasNoErrors();
+        $this->getJson($url)->assertOk()->assertJsonPath('total', 1)->assertJsonPath('data.0.user.national_id', '001234567890')->assertJsonMissingPath('data.0.user.password');
+        $this->getJson($url.'?search=unmatched')->assertOk()->assertJsonPath('total', 0);
+        $this->getJson('/manage/vstep/exam-rounds/'.$round->id.'/students')->assertNotFound();
+        $this->actingAs(User::factory()->create(['role' => 'teacher', 'managed_tracks' => ['toeic']]))->getJson($url)->assertForbidden();
+    }
+
     private function exam(string $track = 'toeic'): Exam
     {
         $exam = Exam::create(['title' => 'Full test', 'exam_track' => $track, 'status' => 'published', 'duration_minutes' => 120, 'created_by' => auth()->id()]);

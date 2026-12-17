@@ -240,6 +240,63 @@ class UserController extends Controller
         return back()->with('success', 'Đã tạo đợt thi. Chọn đợt khi tạo tài khoản để cấp trọn đề.');
     }
 
+    public function roundStudents(Request $request, ExamRound $examRound)
+    {
+        $this->admin();
+        abort_unless($examRound->exam_track === ExamTrack::current(), 404);
+        $data = $request->validate(['search' => 'nullable|string|max:255']);
+        $students = $examRound->accesses()->whereHas('user', fn ($query) => $query->where('role', 'student')->where('exam_track', ExamTrack::current()))
+            ->when($data['search'] ?? null, fn ($query, $search) => $query->whereHas('user', fn ($user) => $user->where(fn ($names) => $names->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'))))
+            ->with('user:id,name,email,student_number,birth_day,birth_month,birth_year,national_id,phone,contact_email,is_active')
+            ->withCount('attempts')->orderBy('id')->paginate(50);
+        return response()->json($students);
+    }
+
+    public function updateRound(Request $request, ExamRound $examRound)
+    {
+        $this->admin();
+        abort_unless($examRound->exam_track === ExamTrack::current(), 404);
+        return DB::transaction(function () use ($request, $examRound) {
+            $round = ExamRound::whereKey($examRound->id)->lockForUpdate()->firstOrFail();
+            $data = $request->validate(['name' => 'required|string|max:255']);
+            if (!$round->accesses()->exists()) {
+                $data += $request->validate([
+                    'exam_id' => ['required', Rule::exists('exams', 'id')->where('exam_track', ExamTrack::current())->where('status', 'published')],
+                    'exam_date' => 'required|date_format:Y-m-d|after_or_equal:'.now('Asia/Bangkok')->toDateString(),
+                    'access_mode' => 'required|in:day,session', 'max_attempts' => 'required|integer|between:1,100',
+                    'session_name' => 'exclude_unless:access_mode,session|required|string|max:255',
+                    'start_time' => 'exclude_unless:access_mode,session|required|date_format:H:i',
+                    'end_time' => 'exclude_unless:access_mode,session|required|date_format:H:i|after:start_time',
+                ]);
+                if (!Exam::findOrFail($data['exam_id'])->questions()->exists()) throw ValidationException::withMessages(['exam_id' => 'Đề thi chưa có câu hỏi.']);
+                if (now()->gte((new ExamAccess($data))->closesAt())) throw ValidationException::withMessages(['end_time' => 'Ca thi đã kết thúc. Hãy chọn ngày hoặc giờ trong tương lai.']);
+                if ($data['access_mode'] === 'day') $data += ['session_name' => null, 'start_time' => null, 'end_time' => null];
+            } else {
+                // Assigned schedules are managed through individual access records.
+                foreach ($round->only(['exam_id', 'access_mode', 'max_attempts']) as $key => $value) {
+                    if ($request->has($key) && (string) $request->input($key) !== (string) $value) throw ValidationException::withMessages(['round' => 'Khóa đã xếp tài khoản: chỉ có thể đổi tên khóa.']);
+                }
+                foreach (['exam_date' => $round->exam_date->toDateString(), 'session_name' => $round->session_name ?? '', 'start_time' => substr($round->start_time ?? '', 0, 5), 'end_time' => substr($round->end_time ?? '', 0, 5)] as $key => $value) {
+                    if ($request->has($key) && (string) $request->input($key) !== $value) throw ValidationException::withMessages(['round' => 'Khóa đã xếp tài khoản: chỉ có thể đổi tên khóa.']);
+                }
+            }
+            $round->update($data);
+            return back()->with('success', 'Đã cập nhật khóa thi.');
+        });
+    }
+
+    public function destroyRound(ExamRound $examRound)
+    {
+        $this->admin();
+        abort_unless($examRound->exam_track === ExamTrack::current(), 404);
+        return DB::transaction(function () use ($examRound) {
+            $round = ExamRound::whereKey($examRound->id)->lockForUpdate()->firstOrFail();
+            if ($round->accesses()->exists()) throw ValidationException::withMessages(['delete' => 'Khóa đã xếp tài khoản. Hãy xử lý các quyền thi của khóa trước khi xóa.']);
+            $round->delete();
+            return back()->with('success', 'Đã xóa khóa thi.');
+        });
+    }
+
     private function roundSelection(Request $request, bool $student): ?ExamRound
     {
         $data = $request->validate(['exam_round_id' => ['nullable', Rule::prohibitedIf(!$student), Rule::exists('exam_rounds', 'id')->where('exam_track', ExamTrack::current())]]);
@@ -248,6 +305,7 @@ class UserController extends Controller
 
     private function assignRound(User $user, ExamRound $round): void
     {
+        $round = ExamRound::whereKey($round->id)->lockForUpdate()->firstOrFail();
         $exam = Exam::whereKey($round->exam_id)->lockForUpdate()->firstOrFail();
         $values = $round->only(['exam_id', 'exam_date', 'access_mode', 'session_name', 'start_time', 'end_time', 'max_attempts']);
         $access = new ExamAccess($values);

@@ -679,3 +679,5 @@ body:has(.admin-exam-preview){overflow:hidden}
 @media(max-width:420px){.bulk-actions-users{grid-template-columns:repeat(2,minmax(0,1fr))}.bulk-actions-users>button:first-child{grid-column:1/-1}}
 
 .candidate-details{margin-bottom:24px}.candidate-details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:20px 0}.candidate-details-grid dt{color:var(--muted);font-size:13px}.candidate-details-grid dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}
+
+.round-schedule-fields{border:0;margin:0;padding:0;min-width:0}.round-schedule-fields:disabled{opacity:.65}
