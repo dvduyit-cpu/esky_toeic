@@ -29,11 +29,17 @@ class UserController extends Controller
         $request->validate(['file' => 'required|file|mimes:xlsx|max:5120', 'preview' => 'sometimes|boolean']);
         $round = $this->roundSelection($request, true);
         $rows = \App\Support\StudentExcelImport::read($request->file('file')->getRealPath(), ExamTrack::current());
+        $normalizeSession = static function ($value): string {
+            $value = \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii((string) $value));
+            $value = trim(preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', $value)));
+            return preg_replace('/^ca\s+/', '', $value);
+        };
         foreach ($rows as $row) {
             if (filled($row['exam_date'] ?? null) || filled($row['session_label'] ?? null)) {
-                if (!$round || (filled($row['exam_date']) && $row['exam_date'] !== $round->exam_date->toDateString()) || (filled($row['session_label']) && $row['session_label'] !== ($round->access_mode === 'session' ? $round->session_name : 'Cả ngày'))) {
-                    throw ValidationException::withMessages(['file' => 'Dòng '.$row['row'].': ngày/ca thi không khớp khóa đã chọn. Chọn đúng khóa thi và dùng tên ca giống khóa.']);
-                }
+                if (!$round) throw ValidationException::withMessages(['file' => 'Dòng '.$row['row'].': file có ngày/ca thi. Hãy chọn khóa thi tương ứng hoặc để trống hai cột Ngày thi và Ca thi.']);
+                if (filled($row['exam_date']) && $row['exam_date'] !== $round->exam_date->toDateString()) throw ValidationException::withMessages(['file' => 'Dòng '.$row['row'].': ngày thi trong Excel là '.$row['exam_date'].', nhưng khóa “'.$round->name.'” thi ngày '.$round->exam_date->format('d/m/Y').'. Chọn đúng khóa hoặc sửa ngày trong file.']);
+                $session = $round->access_mode === 'session' ? $round->session_name : 'Cả ngày';
+                if (filled($row['session_label']) && $normalizeSession($row['session_label']) !== $normalizeSession($session)) throw ValidationException::withMessages(['file' => 'Dòng '.$row['row'].': ca thi trong Excel là “'.$row['session_label'].'”, nhưng khóa “'.$round->name.'” có ca “'.$session.'”. Chọn đúng khóa hoặc sửa ca trong file.']);
             }
         }
         if ($request->boolean('preview')) {

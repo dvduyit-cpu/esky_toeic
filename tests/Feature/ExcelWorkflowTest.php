@@ -21,10 +21,10 @@ class ExcelWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function upload(array $rows): UploadedFile
+    private function upload(array $rows, array $headings = ['ho_ten', 'ten_dang_nhap', 'mat_khau']): UploadedFile
     {
         $book = new Spreadsheet;
-        foreach (array_merge([['ho_ten', 'ten_dang_nhap', 'mat_khau']], $rows) as $i => $row) {
+        foreach (array_merge([$headings], $rows) as $i => $row) {
             foreach ($row as $j => $value) $book->getActiveSheet()->setCellValueExplicit([$j+1, $i+1], (string) $value, DataType::TYPE_STRING);
         }
         $path = tempnam(sys_get_temp_dir(), 'xlsx');
@@ -121,6 +121,25 @@ class ExcelWorkflowTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'TS003']);
         $this->assertDatabaseMissing('users', ['email' => 'TS004']);
         $this->post('/manage/vstep/users/import', ['file' => $this->upload([['C', 'TS003', '']]), 'exam_round_id' => $round->id])->assertSessionHasErrors('exam_round_id');
+    }
+
+    public function test_import_matches_session_case_accents_and_prefix_but_rejects_different_schedules(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+        $exam = Exam::create(['exam_track' => 'toeic', 'title' => 'Test', 'duration_minutes' => 120, 'status' => 'published', 'created_by' => $admin->id]);
+        $round = ExamRound::create(['name' => 'Morning round', 'exam_id' => $exam->id, 'exam_track' => 'toeic', 'exam_date' => now('Asia/Bangkok')->addDay()->toDateString(), 'access_mode' => 'session', 'session_name' => 'SÁNG', 'start_time' => '08:00', 'end_time' => '10:00', 'max_attempts' => 1, 'created_by' => $admin->id]);
+        $headings = ['ho_ten', 'ten_dang_nhap', 'mat_khau', 'ngay_thi', 'ca_thi'];
+        foreach (['Sáng', 'sang', ' Ca   sáng '] as $session) {
+            $file = $this->upload([['Candidate', 'TSMATCH', '', $round->exam_date->format('d/m/Y'), $session]], $headings);
+            $this->postJson('/manage/toeic/users/import', ['file' => $file, 'preview' => true, 'exam_round_id' => $round->id])->assertOk();
+        }
+        $file = $this->upload([['Candidate', 'TSMATCH', '', $round->exam_date->format('d/m/Y'), 'Chiều']], $headings);
+        $this->postJson('/manage/toeic/users/import', ['file' => $file, 'preview' => true, 'exam_round_id' => $round->id])->assertUnprocessable()->assertJsonPath('errors.file.0', fn ($message) => str_contains($message, 'SÁNG') && str_contains($message, 'Chiều'));
+        $file = $this->upload([['Candidate', 'TSMATCH', '', $round->exam_date->copy()->addDay()->format('d/m/Y'), 'Sáng']], $headings);
+        $this->postJson('/manage/toeic/users/import', ['file' => $file, 'preview' => true, 'exam_round_id' => $round->id])->assertUnprocessable()->assertJsonPath('errors.file.0', fn ($message) => str_contains($message, 'ngày thi trong Excel'));
+        $this->postJson('/manage/toeic/users/import', ['file' => $file, 'preview' => true])->assertUnprocessable()->assertJsonPath('errors.file.0', fn ($message) => str_contains($message, 'Hãy chọn khóa thi'));
+        $this->assertDatabaseMissing('users', ['email' => 'TSMATCH']);
     }
 
     public function test_results_export_includes_all_pages_and_correct_scaled_scores_and_filters(): void
