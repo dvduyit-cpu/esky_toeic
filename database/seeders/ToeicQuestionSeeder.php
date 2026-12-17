@@ -13,11 +13,14 @@ use Illuminate\Support\Facades\Validator;
 
 class ToeicQuestionSeeder extends Seeder
 {
+    protected int $testNumber = 1;
+
     public function run(): void
     {
-        $path = database_path('seeders/data/toeic-ets-2026-test-1.json');
+        $slug = 'ets-2026-test-'.$this->testNumber;
+        $path = database_path('seeders/data/toeic-'.$slug.'.json');
         if (! is_file($path)) {
-            throw new \RuntimeException('Thiếu database/seeders/data/toeic-ets-2026-test-1.json. Upload đầy đủ gói seed.');
+            throw new \RuntimeException('Thiếu '.$path.'. Upload đầy đủ gói seed.');
         }
         $data = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
         Validator::make($data, [
@@ -35,7 +38,7 @@ class ToeicQuestionSeeder extends Seeder
         if (! $admin) {
             throw new \RuntimeException('Chưa có admin. Chạy php artisan db:seed để tạo admin và nhập đề.');
         }
-        $created = DB::transaction(function () use ($admin, $data) {
+        $created = DB::transaction(function () use ($admin, $data, $slug) {
             User::whereKey($admin->id)->lockForUpdate()->firstOrFail();
             $existing = Exam::where('exam_track', 'toeic')->where('title', $data['title'])->first();
             if ($existing) {
@@ -46,14 +49,14 @@ class ToeicQuestionSeeder extends Seeder
             }
             foreach ($data['groups'] as $group) {
                 $media = $group['media_path'] ?? null;
-                if ($media && (! preg_match('~\Aexam-media/ets-2026-test-1/[a-zA-Z0-9_-]+\.(png|jpg|jpeg|webp)\z~', $media) || ! Storage::disk('public')->exists($media))) {
+                if ($media && (! preg_match('~\Aexam-media/'.preg_quote($slug, '~').'/[a-zA-Z0-9_-]+\.(png|jpg|jpeg|webp)\z~', $media) || ! Storage::disk('public')->exists($media))) {
                     throw new \RuntimeException('Thiếu ảnh: storage/app/public/'.$media.'. Upload và giải nén đầy đủ thư mục ảnh trước khi chạy seed.');
                 }
             }
             $groups = [];
             foreach ($data['groups'] as $key => $row) {
                 $groups[$key] = QuestionGroup::create([
-                    'exam_track' => 'toeic', 'part' => $row['part'], 'title' => 'ETS 2026 Test 1 · '.$row['title'],
+                    'exam_track' => 'toeic', 'part' => $row['part'], 'title' => 'ETS 2026 Test '.$this->testNumber.' · '.$row['title'],
                     'passage' => $row['passage'] ?: null, 'media_path' => $row['media_path'], 'created_by' => $admin->id,
                 ])->id;
             }
@@ -80,7 +83,7 @@ class ToeicQuestionSeeder extends Seeder
             return true;
         });
         $this->command?->info($created
-            ? 'Đã nhập ETS TOEIC 2026 - Test 1: 200 câu, đủ Part 1–7, đáp án và ảnh. Đề ở trạng thái bản nháp.'
-            : 'Đề ETS TOEIC 2026 - Test 1 đã có đủ 200 câu; không nhập trùng hoặc ghi đè.');
+            ? $data['title'].': Đã nhập 200 câu, đủ Part 1–7, đáp án và ảnh. Đề ở trạng thái bản nháp.'
+            : $data['title'].': Đã có đủ 200 câu; không nhập trùng hoặc ghi đè.');
     }
 }

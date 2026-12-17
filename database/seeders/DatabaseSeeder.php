@@ -19,6 +19,6 @@ class DatabaseSeeder extends Seeder
         } else {
             $this->command?->info('Existing administrator and password preserved.');
         }
-        $this->call(ToeicQuestionSeeder::class);
+        $this->call([ToeicQuestionSeeder::class, ToeicTestTwoSeeder::class]);
     }
 }

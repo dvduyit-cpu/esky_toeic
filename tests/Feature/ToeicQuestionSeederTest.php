@@ -19,9 +19,11 @@ class ToeicQuestionSeederTest extends TestCase
     private function media(): void
     {
         Storage::fake('public');
-        $data = json_decode(file_get_contents(database_path('seeders/data/toeic-ets-2026-test-1.json')), true);
-        foreach ($data['groups'] as $group) {
-            if ($group['media_path']) Storage::disk('public')->put($group['media_path'], 'image fixture');
+        foreach ([1, 2] as $number) {
+            $data = json_decode(file_get_contents(database_path('seeders/data/toeic-ets-2026-test-'.$number.'.json')), true);
+            foreach ($data['groups'] as $group) {
+                if ($group['media_path']) Storage::disk('public')->put($group['media_path'], 'image fixture');
+            }
         }
     }
 
@@ -39,9 +41,13 @@ class ToeicQuestionSeederTest extends TestCase
         $this->assertSame(range(1, 200), $exam->questions()->get()->pluck('pivot.position')->all());
         $exam->questions()->first()->update(['content' => 'Edited on hosting']);
         $this->seed(DatabaseSeeder::class);
-        $this->assertSame(1, Exam::count());
-        $this->assertSame(200, Question::count());
-        $this->assertSame(48, QuestionGroup::count());
+        $this->assertSame(2, Exam::count());
+        $this->assertSame(400, Question::count());
+        $this->assertSame(96, QuestionGroup::count());
+        $second = Exam::where('title', 'ETS TOEIC 2026 - Đề 2')->firstOrFail();
+        $this->assertSame('draft', $second->status);
+        $this->assertSame(range(1, 200), $second->questions()->get()->pluck('pivot.position')->all());
+        $this->assertSame('B', $second->questions()->first()->correct_option);
         $this->assertSame('Edited on hosting', $exam->questions()->first()->content);
         $this->assertSame($password, $admin->fresh()->getRawOriginal('password'));
     }
