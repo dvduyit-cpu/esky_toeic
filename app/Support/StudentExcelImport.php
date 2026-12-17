@@ -59,6 +59,13 @@ final class StudentExcelImport
                 if (!array_filter($values, fn ($value) => $value !== '')) continue;
                 $row = ['row' => $number, 'name' => $values['ho_ten'], 'email' => $values['ten_dang_nhap'], 'password' => $values['mat_khau'] === '' ? '123456' : $values['mat_khau']];
                 foreach (CandidateDetails::COLUMNS as $column => $field) $row[$field] = $values[$column] === '' ? null : $values[$column];
+                // Excel often displays date parts as 01/02, which PHP's integer
+                // validator rejects as strings. Normalize only digit-only date parts.
+                foreach (['birth_day', 'birth_month', 'birth_year'] as $field) {
+                    if (is_string($row[$field]) && preg_match('/\A[0-9]{1,4}\z/', $row[$field])) {
+                        $row[$field] = (int) $row[$field];
+                    }
+                }
                 $row['exam_date'] = $values['ngay_thi'];
                 if ($row['exam_date'] !== '') {
                     try {
@@ -70,7 +77,11 @@ final class StudentExcelImport
                 $row['session_label'] = $values['ca_thi'];
                 try { CandidateDetails::validateDate($row); }
                 catch (ValidationException $error) { $errors[] = 'Dòng '.$number.': ngày sinh không hợp lệ.'; }
-                $validator = Validator::make($row, ['name' => 'required|string|max:255', 'email' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9_.@+\-]+$/'], 'password' => 'required|string|min:4|max:128'] + CandidateDetails::rules(), [], ['name' => 'họ tên', 'email' => 'tên đăng nhập', 'password' => 'mật khẩu']);
+                $validator = Validator::make($row, ['name' => 'required|string|max:255', 'email' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9_.@+\-]+$/'], 'password' => 'required|string|min:4|max:128'] + CandidateDetails::rules(), [
+                    'birth_day.integer' => 'Ngày sinh phải là số nguyên (ví dụ: 01 hoặc 15).',
+                    'birth_month.integer' => 'Tháng sinh phải là số nguyên (ví dụ: 02 hoặc 12).',
+                    'birth_year.integer' => 'Năm sinh phải là số nguyên (ví dụ: 2000).',
+                ], ['name' => 'họ tên', 'email' => 'tên đăng nhập', 'password' => 'mật khẩu']);
                 foreach ($validator->errors()->all() as $message) $errors[] = 'Dòng '.$number.': '.$message;
                 $key = strtolower($row['email']);
                 if (isset($seen[$key])) $errors[] = 'Dòng '.$number.': tên đăng nhập trùng với dòng '.$seen[$key].'.';

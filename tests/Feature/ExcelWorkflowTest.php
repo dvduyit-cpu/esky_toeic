@@ -85,7 +85,7 @@ class ExcelWorkflowTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         $book = $this->readDownload($this->get('/manage/toeic/users/import-template'));
-        $values = ['001', 'Candidate Full Name', '29', '2', '2000', '001234567890', '0901234567', 'contact@example.com', '', '', 'TSFULL', ''];
+        $values = ['001', 'Candidate Full Name', '09', '02', '2000', '001234567890', '0901234567', 'contact@example.com', '', '', 'TSFULL', ''];
         foreach ($values as $i => $value) $book->getActiveSheet()->setCellValueExplicit([$i + 1, 2], $value, DataType::TYPE_STRING);
         $path = tempnam(sys_get_temp_dir(), 'xlsx');
         try {
@@ -97,6 +97,8 @@ class ExcelWorkflowTest extends TestCase
         $student = User::where('email', 'TSFULL')->firstOrFail();
         $this->assertSame('001', $student->student_number);
         $this->assertSame('0901234567', $student->phone);
+        $this->assertEquals(9, $student->birth_day);
+        $this->assertEquals(2, $student->birth_month);
         $this->actingAs($student)->withSession(['portal' => 'exam'])->get('/exam/toeic')->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page->where('candidate.national_id', '001234567890')->where('candidate.name', 'Candidate Full Name')->missing('candidate.password'));
         $other = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
         $this->actingAs($other)->get('/exam/toeic')->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page->where('candidate.name', $other->name)->where('candidate.national_id', null));
