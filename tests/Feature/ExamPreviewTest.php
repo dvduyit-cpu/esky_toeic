@@ -34,6 +34,27 @@ class ExamPreviewTest extends TestCase
         return ['content' => '<p>Updated <strong>question</strong></p>', 'options' => ['A' => 'One', 'B' => 'Two', 'C' => '', 'D' => ''], 'correct_option' => 'B', 'explanation' => 'Explanation'];
     }
 
+    public function test_exam_information_can_be_edited_after_closing_an_exam_with_granted_access(): void
+    {
+        [$admin, $exam] = $this->fixture();
+        $student = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
+        $access = \App\Models\ExamAccess::create([
+            'user_id' => $student->id, 'exam_id' => $exam->id, 'exam_date' => now()->toDateString(),
+            'access_mode' => 'day', 'max_attempts' => 1, 'created_by' => $admin->id,
+        ]);
+        $exam->update(['status' => 'published']);
+        $url = '/manage/toeic/exams/'.$exam->id;
+        $changes = ['title' => 'Updated exam', 'description' => 'New description', 'duration_minutes' => 90];
+        $this->actingAs($admin)->put($url, $changes)->assertSessionHasErrors('exam');
+        $this->assertSame('Preview exam', $exam->fresh()->title);
+        $this->put($url.'/status', ['status' => 'draft'])->assertSessionHasNoErrors();
+        $this->put($url, $changes)->assertSessionHasNoErrors();
+        $this->assertSame('Updated exam', $exam->fresh()->title);
+        $this->assertSame(90, $exam->fresh()->duration_minutes);
+        $this->assertModelExists($access);
+        $this->assertSame(3, $exam->questions()->count());
+    }
+
     public function test_preview_includes_the_same_order_and_material_as_the_exam(): void
     {
         [$admin, $exam, $questions] = $this->fixture();

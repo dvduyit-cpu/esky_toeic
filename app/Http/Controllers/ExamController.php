@@ -179,8 +179,8 @@ return $data;
     public function update(Request $r, Exam $exam)
     {
         $this->owner($exam);
-        if ($exam->status !== 'draft' || ExamAccess::where('exam_id', $exam->id)->exists()) {
-            return back()->withErrors(['exam' => 'Đề đã mở hoặc được cấp quyền thi. Hãy tạo đề mới để giữ lịch sử.']);
+        if ($exam->status !== 'draft') {
+            return back()->withErrors(['exam' => 'Đóng đề thi trước khi chỉnh sửa thông tin đề.']);
         }$data = $this->data($r);
         if ($exam->questions()->exists() && $exam->subject_id !== ($data['subject_id'] ? (int) $data['subject_id'] : null)) {
             return back()->withErrors(['subject_id' => 'Không thể đổi môn khi đề đã có câu hỏi.']);
