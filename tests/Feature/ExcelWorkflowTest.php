@@ -74,11 +74,32 @@ class ExcelWorkflowTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         $book = $this->readDownload($this->get('/manage/toeic/users/import-template'));
-        $this->assertSame([['ho_ten', 'ten_dang_nhap', 'mat_khau']], $book->getActiveSheet()->toArray());
+        $this->assertSame([['STT', 'Họ tên', 'Ngày sinh', 'Tháng sinh', 'Năm sinh', 'CCCD', 'Điện thoại', 'Email', 'Ngày thi', 'Ca thi', 'ten_dang_nhap', 'mat_khau']], $book->getActiveSheet()->toArray());
         $book->disconnectWorksheets();
         $this->actingAs(User::factory()->create(['role' => 'teacher']));
         $this->get('/manage/toeic/users/import-template')->assertForbidden();
         $this->post('/manage/toeic/users/import', ['file' => $this->upload([['A', 'TS001', '']])])->assertForbidden();
+    }
+
+    public function test_extended_template_imports_candidate_details_and_only_shows_the_signed_in_profile(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $book = $this->readDownload($this->get('/manage/toeic/users/import-template'));
+        $values = ['001', 'Candidate Full Name', '29', '2', '2000', '001234567890', '0901234567', 'contact@example.com', '', '', 'TSFULL', ''];
+        foreach ($values as $i => $value) $book->getActiveSheet()->setCellValueExplicit([$i + 1, 2], $value, DataType::TYPE_STRING);
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        try {
+            (new Xlsx($book))->save($path);
+            $file = UploadedFile::fake()->createWithContent('details.xlsx', file_get_contents($path));
+        } finally { unlink($path); $book->disconnectWorksheets(); }
+        $this->postJson('/manage/toeic/users/import', ['file' => $file, 'preview' => true])->assertOk()->assertJsonPath('rows.0.national_id', '001234567890')->assertJsonPath('rows.0.contact_email', 'contact@example.com')->assertJsonMissingPath('rows.0.password');
+        $this->post('/manage/toeic/users/import', ['file' => $file])->assertSessionHasNoErrors();
+        $student = User::where('email', 'TSFULL')->firstOrFail();
+        $this->assertSame('001', $student->student_number);
+        $this->assertSame('0901234567', $student->phone);
+        $this->actingAs($student)->withSession(['portal' => 'exam'])->get('/exam/toeic')->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page->where('candidate.national_id', '001234567890')->where('candidate.name', 'Candidate Full Name')->missing('candidate.password'));
+        $other = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
+        $this->actingAs($other)->get('/exam/toeic')->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page->where('candidate.name', $other->name)->where('candidate.national_id', null));
     }
 
     public function test_import_can_assign_round_and_expired_round_rolls_back_all_accounts(): void

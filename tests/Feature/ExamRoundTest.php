@@ -68,6 +68,22 @@ class ExamRoundTest extends TestCase
         $this->post('/manage/toeic/exam-rounds', $payload)->assertForbidden();
     }
 
+    public function test_round_list_keeps_expired_and_closed_rounds_visible_and_rejects_past_sessions(): void
+    {
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-17 13:00:00', 'Asia/Bangkok'));
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $exam = $this->exam();
+        $payload = ['name' => 'Morning', 'exam_id' => $exam->id, 'exam_date' => '2026-12-17', 'access_mode' => 'session', 'session_name' => 'Morning', 'start_time' => '08:00', 'end_time' => '10:00', 'max_attempts' => 1];
+        $this->post('/manage/toeic/exam-rounds', $payload)->assertSessionHasErrors('end_time');
+        $this->assertDatabaseCount('exam_rounds', 0);
+        $this->post('/manage/toeic/exam-rounds', array_replace($payload, ['start_time' => '14:00', 'end_time' => '16:00']))->assertSessionHasNoErrors();
+        $this->get('/manage/toeic/users')->assertInertia(fn (Assert $page) => $page->has('all_exam_rounds', 1)->where('all_exam_rounds.0.availability', 'available')->where('all_exam_rounds.0.accesses_count', 0));
+        $exam->update(['status' => 'draft']);
+        $this->get('/manage/toeic/users')->assertInertia(fn (Assert $page) => $page->has('exam_rounds', 0)->has('all_exam_rounds', 1)->where('all_exam_rounds.0.availability', 'closed'));
+        $this->travel(1)->days();
+        $this->get('/manage/toeic/users')->assertInertia(fn (Assert $page) => $page->has('all_exam_rounds', 1)->where('all_exam_rounds.0.availability', 'expired'));
+    }
+
     public function test_account_can_be_created_first_then_assigned_and_expired_rounds_are_archived(): void
     {
         $this->travelTo(now()->setTime(6, 0));

@@ -20,7 +20,7 @@ class UserController extends Controller
     public function importTemplate()
     {
         $this->admin();
-        return \App\Support\ExcelFiles::download('mau-tai-khoan-'.ExamTrack::current().'.xlsx', ['ho_ten', 'ten_dang_nhap', 'mat_khau'], []);
+        return \App\Support\ExcelFiles::download('mau-tai-khoan-'.ExamTrack::current().'.xlsx', ['STT', 'Họ tên', 'Ngày sinh', 'Tháng sinh', 'Năm sinh', 'CCCD', 'Điện thoại', 'Email', 'Ngày thi', 'Ca thi', 'ten_dang_nhap', 'mat_khau'], []);
     }
 
     public function import(Request $request)
@@ -29,12 +29,19 @@ class UserController extends Controller
         $request->validate(['file' => 'required|file|mimes:xlsx|max:5120', 'preview' => 'sometimes|boolean']);
         $round = $this->roundSelection($request, true);
         $rows = \App\Support\StudentExcelImport::read($request->file('file')->getRealPath(), ExamTrack::current());
+        foreach ($rows as $row) {
+            if (filled($row['exam_date'] ?? null) || filled($row['session_label'] ?? null)) {
+                if (!$round || (filled($row['exam_date']) && $row['exam_date'] !== $round->exam_date->toDateString()) || (filled($row['session_label']) && $row['session_label'] !== ($round->access_mode === 'session' ? $round->session_name : 'Cả ngày'))) {
+                    throw ValidationException::withMessages(['file' => 'Dòng '.$row['row'].': ngày/ca thi không khớp khóa đã chọn. Chọn đúng khóa thi và dùng tên ca giống khóa.']);
+                }
+            }
+        }
         if ($request->boolean('preview')) {
-            return response()->json(['count' => count($rows), 'rows' => array_map(fn ($row) => ['row' => $row['row'], 'name' => $row['name'], 'username' => $row['email']], array_slice($rows, 0, 20))]);
+            return response()->json(['count' => count($rows), 'rows' => array_map(fn ($row) => collect($row)->except(['password', 'email'])->all() + ['username' => $row['email']], array_slice($rows, 0, 20))]);
         }
         try { DB::transaction(function () use ($rows, $round) {
             foreach ($rows as $row) {
-                $user = User::create(['name' => $row['name'], 'email' => $row['email'], 'password' => $row['password'], 'role' => 'student', 'is_active' => true, 'exam_track' => ExamTrack::current(), 'login_scope' => ExamTrack::current()]);
+                $user = User::create(collect($row)->only(array_values(\App\Support\CandidateDetails::COLUMNS))->all() + ['name' => $row['name'], 'email' => $row['email'], 'password' => $row['password'], 'role' => 'student', 'is_active' => true, 'exam_track' => ExamTrack::current(), 'login_scope' => ExamTrack::current()]);
                 if ($round) $this->assignRound($user, $round);
             }
         }); }
@@ -69,6 +76,11 @@ class UserController extends Controller
  'exam_rounds' => $type === 'student' ? ExamRound::where('exam_track', ExamTrack::current())->whereDate('exam_date', '>=', now('Asia/Bangkok')->toDateString())->whereHas('exam', fn ($q) => $q->where('status', 'published')->has('questions'))->with('exam:id,title')->orderByDesc('exam_date')->get()->filter(fn ($round) => now()->lt((new ExamAccess($round->only(['exam_date', 'access_mode', 'start_time', 'end_time'])))->closesAt()))->values() : [],
  'exams' => $type === 'student' ? Exam::where('exam_track', ExamTrack::current())->where('status', 'published')->has('questions')->withCount('questions')->orderBy('title')->get(['id', 'title']) : [],
  'today' => now('Asia/Bangkok')->toDateString(),
+ 'all_exam_rounds' => $type === 'student' ? ExamRound::where('exam_track', ExamTrack::current())->with('exam:id,title,status')->withCount('accesses')->orderByDesc('id')->get()->map(function ($round) {
+     $expired = now()->gte((new ExamAccess($round->only(['exam_date', 'access_mode', 'start_time', 'end_time'])))->closesAt());
+     $round->setAttribute('availability', $expired ? 'expired' : ($round->exam->status !== 'published' ? 'closed' : (!$round->exam->questions()->exists() ? 'empty' : 'available')));
+     return $round;
+ }) : [],
  ]);
     }
 
@@ -79,6 +91,7 @@ class UserController extends Controller
         $student = $r->input('role') === 'student';
         if ($student && !filled($r->input('password'))) $r->merge(['password' => '123456']);
         $data = $r->validate(['name' => 'required|string|max:255', 'email' => ['required', 'string', $student ? 'regex:/^[a-zA-Z0-9_.@+\-]+$/' : 'email', 'max:255', Rule::unique('users')->where('login_scope', $scope)], 'password' => 'required|string|min:'.($student ? 4 : 12).'|max:128', 'role' => ['required', Rule::in($this->managed() ? ['student'] : ['admin', 'teacher', 'student'])], 'managed_tracks' => 'sometimes|array', 'managed_tracks.*' => ['string', Rule::in(array_keys(ExamTrack::all()))]]);
+        if ($student) { $details = $r->validate(\App\Support\CandidateDetails::rules()); \App\Support\CandidateDetails::validateDate($details); $data += $details; }
         $data['managed_tracks'] = $data['role'] === 'teacher' ? ($data['managed_tracks'] ?? ['toeic']) : null;
         $round = $this->roundSelection($r, $student);
         $r->validate(['grant_now' => ['sometimes', 'boolean']]);
@@ -103,6 +116,7 @@ class UserController extends Controller
     {
         $this->admin();
         $data = $r->validate(['name' => 'required|string|max:255', 'role' => ['required', Rule::in($this->managed() ? ['student'] : ['admin', 'teacher', 'student'])], 'is_active' => 'required|boolean', 'password' => 'nullable|string|min:'.($user->role === 'student' ? 4 : 12).'|max:128', 'managed_tracks' => 'sometimes|array', 'managed_tracks.*' => ['string', Rule::in(array_keys(ExamTrack::all()))]]);
+        if ($user->role === 'student') { $details = $r->validate(\App\Support\CandidateDetails::rules()); \App\Support\CandidateDetails::validateDate($details); $data += $details; }
         if ($user->id === auth()->id() && ($data['role'] !== 'admin' || ! $data['is_active'])) {
             return back()->withErrors(['role' => 'Không thể tự hạ quyền hoặc khóa chính mình.']);
         }if (($user->role === 'student') !== ($data['role'] === 'student')) {
@@ -218,6 +232,9 @@ class UserController extends Controller
         ]);
         if (!Exam::findOrFail($data['exam_id'])->questions()->exists()) {
             throw ValidationException::withMessages(['exam_id' => 'Đề thi chưa có câu hỏi.']);
+        }
+        if (now()->gte((new ExamAccess($data))->closesAt())) {
+            throw ValidationException::withMessages(['end_time' => 'Ca thi đã kết thúc. Hãy chọn giờ kết thúc hoặc ngày thi trong tương lai.']);
         }
         ExamRound::create($data + ['exam_track' => ExamTrack::current(), 'created_by' => auth()->id()]);
         return back()->with('success', 'Đã tạo đợt thi. Chọn đợt khi tạo tài khoản để cấp trọn đề.');

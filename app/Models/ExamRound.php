@@ -17,4 +17,9 @@ class ExamRound extends Model
     {
         return $this->belongsTo(Exam::class);
     }
+
+    public function accesses()
+    {
+        return $this->hasMany(ExamAccess::class);
+    }
 }

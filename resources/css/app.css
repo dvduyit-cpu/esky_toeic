@@ -677,3 +677,5 @@ body:has(.admin-exam-preview){overflow:hidden}
 .bulk-actions-users{grid-template-columns:minmax(160px,1fr) minmax(90px,.65fr) repeat(2,minmax(140px,1fr))}
 @media(max-width:760px){.bulk-actions-users{grid-template-columns:repeat(3,minmax(0,1fr))}.bulk-actions-users>[role=status]{grid-column:1/-1;grid-row:1}.bulk-actions-users>button{padding:9px 8px}}
 @media(max-width:420px){.bulk-actions-users{grid-template-columns:repeat(2,minmax(0,1fr))}.bulk-actions-users>button:first-child{grid-column:1/-1}}
+
+.candidate-details{margin-bottom:24px}.candidate-details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:20px 0}.candidate-details-grid dt{color:var(--muted);font-size:13px}.candidate-details-grid dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}

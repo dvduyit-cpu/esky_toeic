@@ -31,6 +31,7 @@ class CandidateController extends Controller
         }
 
         return Inertia::render('Candidate/Home', [
+            'candidate' => auth()->user()->only(['name', 'student_number', 'birth_day', 'birth_month', 'birth_year', 'national_id', 'phone', 'contact_email']),
             'accesses' => $accesses->map(fn ($access) => $access->toArray() + ['opens_at' => $access->opensAt()->toIso8601String(), 'closes_at' => $access->closesAt()->toIso8601String()]),
             'attempts' => $attempts->map(fn ($attempt) => $attempt->only(['id', 'exam_access_id', 'attempt_number', 'started_at', 'expires_at', 'submitted_at', 'graded_at'])),
             'today' => now('Asia/Bangkok')->toDateString(),

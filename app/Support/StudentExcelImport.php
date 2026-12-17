@@ -48,7 +48,7 @@ final class StudentExcelImport
             $existing = User::where('login_scope', $track)->pluck('email')->map(fn ($value) => strtolower($value))->flip()->all();
             for ($number = 2; $number <= $last; $number++) {
                 $values = [];
-                foreach (['ho_ten', 'ten_dang_nhap', 'mat_khau'] as $heading) {
+                foreach (array_merge(['ho_ten', 'ten_dang_nhap', 'mat_khau', 'ngay_thi', 'ca_thi'], array_keys(CandidateDetails::COLUMNS)) as $heading) {
                     if (!isset($columns[$heading])) { $values[$heading] = ''; continue; }
                     $cell = $sheet->getCell([$columns[$heading], $number]);
                     if ($cell->getDataType() === DataType::TYPE_FORMULA) {
@@ -58,7 +58,19 @@ final class StudentExcelImport
                 }
                 if (!array_filter($values, fn ($value) => $value !== '')) continue;
                 $row = ['row' => $number, 'name' => $values['ho_ten'], 'email' => $values['ten_dang_nhap'], 'password' => $values['mat_khau'] === '' ? '123456' : $values['mat_khau']];
-                $validator = Validator::make($row, ['name' => 'required|string|max:255', 'email' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9_.@+\-]+$/'], 'password' => 'required|string|min:4|max:128'], [], ['name' => 'họ tên', 'email' => 'tên đăng nhập', 'password' => 'mật khẩu']);
+                foreach (CandidateDetails::COLUMNS as $column => $field) $row[$field] = $values[$column] === '' ? null : $values[$column];
+                $row['exam_date'] = $values['ngay_thi'];
+                if ($row['exam_date'] !== '') {
+                    try {
+                        $parsed = \Carbon\Carbon::createFromFormat(str_contains($row['exam_date'], '/') ? '!d/m/Y' : '!Y-m-d', $row['exam_date']);
+                        if (!$parsed || $parsed->format(str_contains($row['exam_date'], '/') ? 'd/m/Y' : 'Y-m-d') !== $row['exam_date']) throw new \RuntimeException;
+                        $row['exam_date'] = $parsed->toDateString();
+                    } catch (\Throwable) { $errors[] = 'Dòng '.$number.': ngày thi phải có dạng dd/mm/yyyy hoặc yyyy-mm-dd.'; }
+                }
+                $row['session_label'] = $values['ca_thi'];
+                try { CandidateDetails::validateDate($row); }
+                catch (ValidationException $error) { $errors[] = 'Dòng '.$number.': ngày sinh không hợp lệ.'; }
+                $validator = Validator::make($row, ['name' => 'required|string|max:255', 'email' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9_.@+\-]+$/'], 'password' => 'required|string|min:4|max:128'] + CandidateDetails::rules(), [], ['name' => 'họ tên', 'email' => 'tên đăng nhập', 'password' => 'mật khẩu']);
                 foreach ($validator->errors()->all() as $message) $errors[] = 'Dòng '.$number.': '.$message;
                 $key = strtolower($row['email']);
                 if (isset($seen[$key])) $errors[] = 'Dòng '.$number.': tên đăng nhập trùng với dòng '.$seen[$key].'.';
