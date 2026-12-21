@@ -8,7 +8,8 @@ import FormErrors from '../Components/FormErrors.vue';
 import QuestionImage from '../Components/QuestionImage.vue';
 import RichTextEditor from '../Components/RichTextEditor.vue';
 import ExamPaper from '../Components/ExamPaper.vue';
-import { examSections, scrollToExamQuestion, mediaUrl } from '../exam-paper';
+import { examSections, scrollToExamQuestion, mediaUrl, groupQuestions } from '../exam-paper';
+import { resolveBlankReferences } from '../blank-references';
 import { useExamContext } from '../exam-context';
 const props = defineProps({exam:Object,questions:Array,question_index:Array,active_part:String});
 const {base,context} = useExamContext();
@@ -63,6 +64,18 @@ watch(()=>props.questions,()=>{
  pending?.controller.abort();pending=null;loading.value=false;
  cache.value={[props.active_part]:props.questions};resetPreload();activePart.value=String(props.active_part);
 });
+const blankCheck = ref(null), checkingBlanks = ref(false);
+async function checkBlanks() {
+ checkingBlanks.value=true;blankCheck.value=null;
+ try {
+  const {data}=await axios.get(`${base.value}/exams/${props.exam.id}/preview/part/6`,{timeout:15000});
+  const numbers=new Map(sections.value.find(part=>part.key==='6')?.questions.map(question=>[question.id,question.number]) || []);
+  const groups=groupQuestions(data.questions.map(question=>({...question,number:numbers.get(question.id)})),'toeic');
+  blankCheck.value={groups:groups.map(group=>({first:group.questions[0].number,...resolveBlankReferences(group)}))};
+ } catch {blankCheck.value={error:'Không tải được Part 6. Vui lòng bấm Check để thử lại.'};}
+ finally {checkingBlanks.value=false;}
+}
+watch(()=>props.questions,()=>{blankCheck.value=null;});
 const flags = ref({});
 const paper = ref(null),answers = ref({}),editing = ref(null),currentQuestion = ref(null);
 const form = useForm({content:'',options:{A:'',B:'',C:'',D:''},correct_option:'A',explanation:'',passage:'',media_path:'',media_file:null});
@@ -103,6 +116,23 @@ function closeExam() {
 </script>
 <template><Head :title="'Xem đề · '+exam.title"/><AppLayout><div class="exam-workspace admin-exam-preview">
  <header class="preview-toolbar"><div><span class="eyebrow">ADMIN · EXAM PREVIEW</span><h1>{{exam.title}}</h1><small>{{question_index.length}} questions · {{exam.duration_minutes}} minutes · {{exam.status==='draft'?'Bản nháp':'Đang mở thi'}}</small></div><div class="actions"><button v-if="exam.status==='published'" class="secondary" @click="closeExam">Đóng đề để chỉnh sửa</button><Link :href="base+'/exams'" class="btn secondary">Quay lại danh sách</Link></div></header>
+ <section v-if="context.slug==='toeic'" class="card" aria-label="Xử lý chỗ trống Part 6">
+  <strong>Hai hướng xử lý chỗ trống Part 6</strong>
+  <p><b>1. Sửa khi hiển thị:</b> Giữ nhãn cũ như [143] trong dữ liệu. Màn hình tự đổi nhãn trong bài đọc và lời hỏi theo số câu của đề khi liên kết hợp lệ.</p>
+  <p><b>2. Dùng mã cố định:</b> Trong “Sửa tư liệu” và “Edit question”, dùng cùng mã <code v-pre>{{blank_1}}</code>, <code v-pre>{{blank_2}}</code>… cho từng chỗ trống và lời hỏi tương ứng. Màn hình tự hiển thị số câu. Chỉ lưu sau khi đã kiểm tra nội dung.</p>
+  <button type="button" class="secondary" :disabled="checkingBlanks" @click="checkBlanks">{{checkingBlanks?'Đang kiểm tra…':'Check chỗ trống'}}</button>
+  <div v-if="blankCheck" role="status" aria-live="polite">
+   <p v-if="blankCheck.error">{{blankCheck.error}}</p>
+   <template v-else>
+    <p v-if="!blankCheck.groups.length">Đề chưa có câu Part 6.</p>
+    <div v-for="result in blankCheck.groups" :key="result.first">
+     <p><b>Cụm từ câu {{result.first}}:</b> {{result.issues.length?'Cần kiểm tra — giữ nguyên nội dung hiển thị.':'Khớp chỗ trống với câu hỏi.'}}</p>
+     <ul v-if="result.issues.length"><li v-for="issue in result.issues" :key="issue">{{issue}}</li></ul>
+     <p v-else>{{result.mappings.map(item=>`${item.source} → [${item.number}]`).join(' · ')}}</p>
+    </div>
+   </template>
+  </div>
+ </section>
  <nav class="exam-part-tabs" :style="{'--exam-part-count':sections.length}" aria-label="Exam parts"><button v-for="part in sections" :key="part.key" :class="{active:activePart===part.key}" :aria-pressed="activePart===part.key" @pointerenter="preloadParts" @focus="preloadParts" @click="activePart=part.key"><strong>{{part.label}}</strong><small>{{part.questions.length}} questions</small></button></nav>
  <div class="exam-columns"><main ref="paper" class="exam-paper"><div v-if="loading" class="preview-loading" role="status">Loading part...</div><div v-else-if="loadError" class="preview-loading" role="alert">{{loadError}} <button class="secondary" @click="loadPart(activePart)">Retry</button></div><KeepAlive :max="7"><ExamPaper v-if="!loading && !loadError" :key="activePart" :section="section" :track="context.slug" v-model="answers" v-model:flags="flags" :current-question="currentQuestion" :editable="exam.status==='draft'" @edit="edit" @edit-material="edit" @select="currentQuestion=$event"/></KeepAlive></main>
  <aside class="exam-navigator"><div class="exam-nav-title"><h2>Answer sheet</h2></div><p>Chọn số câu để xem. Nhấn Edit question để sửa nội dung và đáp án.</p><div class="exam-nav-parts"><div v-for="part in sections" :key="part.key" class="exam-nav-part"><button class="exam-nav-part-title" @pointerenter="preloadParts" @focus="preloadParts" @click="activePart=part.key"><strong>{{part.label}}</strong><span>{{part.questions.length}}</span></button><div class="exam-question-grid"><button v-for="question in part.questions" :key="question.id" :class="{current:currentQuestion===question.id,answered:!!answers[question.id],flagged:!!flags[question.id]}" :aria-label="'Question '+question.number+(flags[question.id] ? ', Flagged' : '')" @click="goToQuestion(part,question)">{{question.number}}</button></div></div></div></aside></div>
