@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 
-const props = defineProps({ submitting: Boolean, submitUrl: String, submitError: String, mediaReady: {type:Boolean,default:true}, mediaLoading:Boolean, mediaProgress:Object });
+const props = defineProps({ submitting: Boolean, submitUrl: String, submitError: String, enterExam:Function, timerStarted:Boolean, mediaReady: {type:Boolean,default:true}, mediaLoading:Boolean, mediaProgress:Object });
 const emit = defineEmits(['submit', 'violation', 'retry-media']);
 const started = ref(false), covered = ref(true), requesting = ref(false);
 const violated = ref(false);
@@ -22,13 +22,21 @@ function cover(message) {
  nextTick(() => resumeButton.value?.focus({ preventScroll: true }));
 }
 async function resume() {
- if (violated.value || !props.mediaReady) return;
+ if (violated.value || !props.mediaReady || requesting.value || props.submitting) return;
  requesting.value = true;
  fullscreenError.value = '';
  try {
   if (fullscreenSupported.value && !document.fullscreenElement) await document.documentElement.requestFullscreen();
   if (document.hidden) return;
+  if (!started.value && props.enterExam) {
+   try { await props.enterExam(); }
+   catch { fullscreenError.value = 'Could not enter the exam. Check your connection and try again.'; return; }
+  }
   started.value = true;
+  if (document.hidden || (fullscreenSupported.value && !document.fullscreenElement)) {
+   cover('Click resume to return to the exam.');
+   return;
+  }
   covered.value = false;
   leavePending.value = false;
  } catch {
@@ -103,6 +111,7 @@ onUnmounted(() => {
     <div class="eyebrow">FOCUSED EXAM MODE</div>
     <h1 id="exam-privacy-title">{{ violated ? 'Finishing exam' : leavePending ? 'Confirm leaving exam' : started ? 'Exam content is hidden' : 'Enter exam' }}</h1>
     <p id="exam-privacy-description">{{ reason }}</p>
+    <p v-if="!started" class="exam-privacy-note">{{timerStarted ? 'Your exam timer is already running. Re-entering does not reset it.' : 'The timer starts only after all content is ready and you click Enter exam.'}}</p>
     <div v-if="!mediaReady" class="exam-media-progress" role="status" aria-live="polite">
      <p>{{mediaLoading ? 'Preparing exam images and audio' : 'Some exam media could not be loaded'}}: {{mediaProgress?.completed || 0}} / {{mediaProgress?.total || 0}}</p>
      <progress :value="mediaProgress?.completed || 0" :max="mediaProgress?.total || 1" aria-label="Exam media download"/>
@@ -116,7 +125,7 @@ onUnmounted(() => {
     <p v-if="violated && submitError" role="alert" class="error">{{ submitError }}</p>
     <template v-if="violated"><p v-if="submitting" role="status">Submitting, please wait…</p><button v-else @click="emit('violation')">Retry submission</button></template>
     <template v-else-if="leavePending"><button ref="resumeButton" class="secondary" :disabled="requesting || submitting || !mediaReady" @click="resume">{{ requesting ? 'Opening…' : 'Cancel, resume exam' }}</button><button :disabled="requesting || submitting" @click="confirmLeave">OK, submit and leave</button></template>
-    <template v-else><button ref="resumeButton" :disabled="requesting || submitting" @click="resume">{{ requesting ? 'Opening…' : started ? 'Resume exam' : 'Enter exam' }}</button>
+    <template v-else><button ref="resumeButton" :disabled="requesting || submitting || !mediaReady" @click="resume">{{ requesting ? 'Opening…' : started ? 'Resume exam' : 'Enter exam' }}</button>
     <button class="secondary" :disabled="submitting" @click="emit('submit')">Submit and finish</button></template>
    </div>
   </div>

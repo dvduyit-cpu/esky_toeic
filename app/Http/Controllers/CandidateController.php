@@ -62,12 +62,6 @@ class CandidateController extends Controller
             if ($access->exam->exam_track === 'toeic' && $access->exam->shuffle_reading) {
                 $questions = \App\Support\ReadingQuestionOrder::shuffle($questions);
             }
-            $expires = now()->addMinutes($access->exam->duration_minutes);
-            $dayEnd = $access->closesAt()->utc();
-            if ($expires->greaterThan($dayEnd)) {
-                $expires = $dayEnd;
-            }
-
             return $access->attempts()->create([
                 'attempt_number' => $access->attempts()->count() + 1,
                 'questions_snapshot' => $questions->map(fn ($question) => [
@@ -75,11 +69,37 @@ class CandidateController extends Controller
                     'kind' => $question->kind, 'skill' => $question->skill, 'max_points' => (float) $question->max_points, 'options' => $question->options, 'correct_option' => $question->correct_option,
                     'question_group_id' => $question->question_group_id, 'passage' => $question->group?->passage, 'media_path' => $question->group?->media_path,
                 ])->all(),
-                'answers' => [], 'started_at' => now(), 'expires_at' => $expires,
+                // Preparing content reserves this snapshot, but does not start the exam clock.
+                'answers' => [], 'started_at' => null, 'expires_at' => $access->closesAt()->utc(),
+                'duration_minutes' => $access->exam->duration_minutes,
             ]);
         });
 
         return redirect(ExamTrack::candidateBase().'/attempts/'.$attempt->id);
+    }
+
+    public function enter(ExamAttempt $examAttempt): JsonResponse
+    {
+        $this->authorizeAttempt($examAttempt);
+        $attempt = DB::transaction(function () use ($examAttempt) {
+            $attempt = ExamAttempt::whereKey($examAttempt->id)->lockForUpdate()->firstOrFail();
+            abort_if($attempt->submitted_at || $attempt->expires_at->isPast(), 409, 'This attempt has ended.');
+            if (! $attempt->started_at) {
+                $this->assertAvailable($attempt->access);
+                $started = now();
+                $expires = $started->copy()->addMinutes($attempt->duration_minutes ?? $attempt->access->exam->duration_minutes);
+                $close = $attempt->access->closesAt()->utc();
+                $attempt->update(['started_at' => $started, 'expires_at' => $expires->min($close)]);
+            }
+
+            return $attempt;
+        });
+
+        return response()->json([
+            'started_at' => $attempt->started_at->toIso8601String(),
+            'expires_at' => $attempt->expires_at->toIso8601String(),
+            'server_time' => now()->toIso8601String(),
+        ]);
     }
 
     public function show(ExamAttempt $examAttempt): Response
@@ -93,7 +113,7 @@ class CandidateController extends Controller
         return Inertia::render('Candidate/Attempt', [
             'attempt' => $examAttempt->only(['id', 'attempt_number', 'answers', 'started_at', 'expires_at', 'submitted_at', 'graded_at']),
             'retake' => fn () => $examAttempt->submitted_at ? $this->retakeStatus($examAttempt->access) : null,
-            'exam' => $examAttempt->access->exam->only(['title', 'duration_minutes']),
+            'exam' => ['title' => $examAttempt->access->exam->title, 'duration_minutes' => $examAttempt->duration_minutes ?? $examAttempt->access->exam->duration_minutes],
             'questions' => collect($examAttempt->questions_snapshot)->map(fn ($question) => collect($question)->except('correct_option')->all() + ['display_media_path' => ExamMedia::displayPath($question['media_path'] ?? null)]),
             'server_time' => now()->toIso8601String(),
         ]);
@@ -122,6 +142,7 @@ class CandidateController extends Controller
         DB::transaction(function () use ($request, $examAttempt) {
             $attempt = ExamAttempt::whereKey($examAttempt->id)->lockForUpdate()->firstOrFail();
             abort_if($attempt->submitted_at || $attempt->expires_at->isPast(), 409, 'This attempt has ended.');
+            abort_unless($attempt->started_at, 409, 'Enter the exam before saving answers.');
             $request->validate(['partial' => 'sometimes|boolean']);
             $answers = $this->validatedAnswers($request, $attempt);
             $attempt->update(['answers' => $request->boolean('partial') ? array_replace($attempt->answers ?? [], $answers) : $answers]);
@@ -138,7 +159,7 @@ class CandidateController extends Controller
             if ($attempt->submitted_at) {
                 return;
             }
-            if ($attempt->expires_at->isFuture()) {
+            if ($attempt->started_at && $attempt->expires_at->isFuture()) {
                 $attempt->update(['answers' => $this->validatedAnswers($request, $attempt)]);
             }
             $attempt->finish();
@@ -194,6 +215,7 @@ class CandidateController extends Controller
             DB::transaction(function () use ($examAttempt, $questionId, $path) {
                 $attempt = ExamAttempt::whereKey($examAttempt->id)->lockForUpdate()->firstOrFail();
                 abort_if($attempt->submitted_at || ! $attempt->expires_at->isFuture(), 409, 'This attempt has ended.');
+                abort_unless($attempt->started_at, 409, 'Enter the exam before recording answers.');
                 $recordings = $attempt->recordings ?? [];
                 $old = $recordings[$questionId] ?? null;
                 $recordings[$questionId] = $path;

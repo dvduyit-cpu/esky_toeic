@@ -69,8 +69,21 @@ async function goToQuestion(section, question) {
  await nextTick();
  scrollToExamQuestion(question.id);
 }
-const offset = Date.parse(props.server_time) - Date.now();
-const remaining = ref(Math.max(0, Math.ceil((Date.parse(props.attempt.expires_at) - Date.now() - offset) / 1000)));
+let offset = Date.parse(props.server_time) - Date.now();
+const startedAt = ref(props.attempt.started_at);
+const expiresAt = ref(props.attempt.expires_at);
+function secondsRemaining() {
+ return startedAt.value ? Math.max(0, Math.ceil((Date.parse(expiresAt.value) - Date.now() - offset) / 1000)) : props.exam.duration_minutes * 60;
+}
+const remaining = ref(secondsRemaining());
+async function enterExam() {
+ if (!mediaReady.value) throw new Error('Exam media is not ready');
+ const {data} = await axios.post(`${candidateBase.value}/attempts/${props.attempt.id}/enter`, {}, {timeout:15000});
+ offset = Date.parse(data.server_time) - Date.now();
+ startedAt.value = data.started_at;
+ expiresAt.value = data.expires_at;
+ remaining.value = secondsRemaining();
+}
 const sending = ref(false);
 const saveStatus = ref('Saved');
 const error = ref('');
@@ -80,7 +93,7 @@ let timer, debounce, queue = Promise.resolve(), saving = false, pendingSnapshot 
 let savedAnswers = {...answers.value};
 function save() {
  clearTimeout(debounce);
- if (sending.value || props.attempt.submitted_at || remaining.value <= 0) return queue;
+ if (!startedAt.value || sending.value || props.attempt.submitted_at || remaining.value <= 0) return queue;
  pendingSnapshot = { ...answers.value };
  saveStatus.value = 'Saving…';
  if (saving) return queue;
@@ -109,12 +122,12 @@ async function submit(ask = true) {
  router.post(`${candidateBase.value}/attempts/${props.attempt.id}/submit`, { answers: answers.value }, { onFinish: () => sending.value = false, onError: () => error.value = 'Could not submit. Check your connection and try again.' });
 }
 function warnIfUnsaved(event) { if (!props.attempt.submitted_at && ['Pending save…','Saving…','Save failed'].includes(saveStatus.value)) { event.preventDefault(); event.returnValue = ''; } }
-onMounted(() => { window.addEventListener('beforeunload', warnIfUnsaved); timer = setInterval(() => { remaining.value = Math.max(0, Math.ceil((Date.parse(props.attempt.expires_at) - Date.now() - offset) / 1000)); if (remaining.value === 0 && !props.attempt.submitted_at) submit(false); }, 1000); });
+onMounted(() => { window.addEventListener('beforeunload', warnIfUnsaved); timer = setInterval(() => { remaining.value = secondsRemaining(); if (startedAt.value && remaining.value === 0 && !props.attempt.submitted_at) submit(false); }, 1000); });
 onUnmounted(() => { if (saveStatus.value === 'Pending save…' && !props.attempt.submitted_at) save(); clearInterval(timer); clearTimeout(debounce); window.removeEventListener('beforeunload', warnIfUnsaved); });
 </script>
 <template><Head :title="exam.title" /><CandidateLayout>
  <template v-if="attempt.submitted_at"><div class="card result-card submission-receipt"><span class="result-icon">✓</span><div class="eyebrow">SUBMITTED SUCCESSFULLY</div><h1>{{ exam.title }}</h1><p class="muted">Attempt {{ attempt.attempt_number }}</p><p>Your answers have been recorded. Your administrator will provide the results.</p><Link :href="candidateBase" class="btn">Back to exams</Link></div></template>
- <template v-else><ExamGuard :media-ready="mediaReady" :media-loading="mediaLoading" :media-progress="mediaProgress" @retry-media="prepareMedia" :submit-error="error" @violation="submit(false)" :submitting="sending" :submit-url="candidateBase+'/attempts/'+attempt.id+'/submit'" @submit="submit(true)"><div class="exam-workspace" :style="{'--exam-header-height':headerHeight+'px','--exam-parts-height':partsHeight+'px'}">
+ <template v-else><ExamGuard :enter-exam="enterExam" :timer-started="!!startedAt" :media-ready="mediaReady" :media-loading="mediaLoading" :media-progress="mediaProgress" @retry-media="prepareMedia" :submit-error="error" @violation="submit(false)" :submitting="sending" :submit-url="candidateBase+'/attempts/'+attempt.id+'/submit'" @submit="submit(true)"><div class="exam-workspace" :style="{'--exam-header-height':headerHeight+'px','--exam-parts-height':partsHeight+'px'}">
   <header ref="examHeader" class="attempt-toolbar exam-fixed-header" aria-label="Candidate and exam details">
    <div class="exam-candidate-name"><small class="exam-role">Role: {{ ({admin:"Administrator",teacher:"Teacher",student:"Candidate"})[page.props.auth.user.role] || "Candidate" }}</small><span>Full name</span><strong>{{page.props.auth.user.name}}</strong></div>
    <div class="exam-candidate-number"><span>Candidate ID</span><strong>{{page.props.auth.user.email}}</strong></div>

@@ -44,6 +44,61 @@ class ExamAccessTest extends TestCase
         return array_merge(['user_id' => $this->student->id, 'exam_id' => $this->exam->id, 'exam_date' => '2026-10-15', 'access_mode' => 'day', 'max_attempts' => 2], $attributes);
     }
 
+    public function test_preparation_does_not_start_timer_and_entry_starts_full_duration_once(): void
+    {
+        $this->exam->update(['duration_minutes' => 120]);
+        $access = $this->grant();
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start')->assertRedirect();
+        $attempt = ExamAttempt::firstOrFail();
+        $this->assertNull($attempt->started_at);
+        $snapshot = $attempt->questions_snapshot;
+        $this->travel(15)->minutes();
+        $this->get('/exam/attempts/'.$attempt->id)->assertInertia(fn (Assert $page) => $page->where('attempt.started_at', null));
+        $this->putJson('/exam/attempts/'.$attempt->id.'/answers', ['answers' => [$this->question->id => 'A']])->assertStatus(409);
+        $this->post('/exam/accesses/'.$access->id.'/start')->assertRedirect('/exam/attempts/'.$attempt->id);
+        $this->assertDatabaseCount('exam_attempts', 1);
+        // The prepared duration and question snapshot survive later admin changes.
+        $this->exam->update(['duration_minutes' => 30]);
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertOk();
+        $attempt->refresh();
+        $this->assertTrue($attempt->started_at->equalTo(now()));
+        $this->assertTrue($attempt->expires_at->equalTo(now()->addMinutes(120)));
+        $deadline = $attempt->expires_at;
+        $this->assertSame($snapshot, $attempt->questions_snapshot);
+        $this->travel(5)->minutes();
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertOk();
+        $this->get('/exam/attempts/'.$attempt->id)->assertOk();
+        $this->assertTrue($attempt->fresh()->expires_at->equalTo($deadline));
+        $this->putJson('/exam/attempts/'.$attempt->id.'/answers', ['answers' => [$this->question->id => 'A']])->assertOk();
+    }
+
+    public function test_entry_is_authorized_and_capped_by_session_close(): void
+    {
+        $access = $this->grant(['access_mode' => 'session', 'start_time' => '09:00', 'end_time' => '10:30']);
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start');
+        $attempt = ExamAttempt::firstOrFail();
+        $other = User::factory()->create(['role' => 'student']);
+        $this->actingAs($other)->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertForbidden();
+        $this->travel(10)->minutes();
+        $this->actingAs($this->student)->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertOk();
+        $this->assertTrue($attempt->fresh()->expires_at->equalTo($access->closesAt()));
+        $this->travel(21)->minutes();
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertStatus(409);
+    }
+
+    public function test_prepared_attempt_cannot_enter_after_window_closes_or_access_is_revoked(): void
+    {
+        $access = $this->grant(['access_mode' => 'session', 'start_time' => '09:00', 'end_time' => '10:30']);
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start');
+        $attempt = ExamAttempt::firstOrFail();
+        $access->update(['is_active' => false]);
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertForbidden();
+        $access->update(['is_active' => true]);
+        $this->travel(31)->minutes();
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertStatus(409);
+        $this->assertNull($attempt->fresh()->started_at);
+    }
+
     public function test_bulk_grants_are_atomic_and_reject_duplicates_and_other_tracks(): void
     {
         $second = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
@@ -141,6 +196,7 @@ class ExamAccessTest extends TestCase
         $this->assertDatabaseCount('exam_attempts', 1);
         $this->get('/exam/attempts/'.$attempt->id)->assertInertia(fn (Assert $page) => $page
             ->where('questions.0.id', $snapshot[0]['id'])->where('questions.8.id', $snapshot[8]['id'])->missing('questions.0.correct_option'));
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertOk();
         $answers = collect($snapshot)->mapWithKeys(fn ($question) => [$question['id'] => 'A'])->all();
         $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => $answers])->assertRedirect();
         $this->assertSame(9, $attempt->fresh()->correct_count);
@@ -153,6 +209,7 @@ class ExamAccessTest extends TestCase
         $access = $this->grant();
         $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start')->assertRedirect();
         $attempt = ExamAttempt::firstOrFail();
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertOk();
         $url = '/exam/attempts/'.$attempt->id.'/answers';
         $this->putJson($url, ['partial' => true, 'answers' => [$this->question->id => 'A']])->assertOk();
         $this->putJson($url, ['partial' => true, 'answers' => [$second->id => 'B']])->assertOk();
@@ -207,6 +264,7 @@ class ExamAccessTest extends TestCase
         foreach (range(1, 6) as $_) {
             $this->post('/exam/accesses/'.$access->id.'/start')->assertSessionHasNoErrors();
             $old = $access->attempts()->latest('id')->firstOrFail();
+            $this->postJson('/exam/attempts/'.$old->id.'/enter')->assertOk();
             $this->post('/exam/attempts/'.$old->id.'/submit', ['answers' => [$this->question->id => 'A']]);
         }
         $this->actingAs($this->admin)->put('/exam-accesses/'.$access->id, [
@@ -219,6 +277,7 @@ class ExamAccessTest extends TestCase
         $this->assertSame(1, $access->fresh()->used_attempts);
         $this->assertSame(6, $access->fresh()->remaining_attempts);
         $this->post('/exam/accesses/'.$access->id.'/start')->assertRedirect('/exam/attempts/'.$attempt->id);
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertOk();
         $this->putJson('/exam/attempts/'.$attempt->id.'/answers', ['answers' => [$this->question->id => 'A']])->assertOk();
         $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => [$this->question->id => 'A']]);
         $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => []]);
@@ -271,6 +330,7 @@ class ExamAccessTest extends TestCase
         foreach (range(1, 6) as $_) {
             $this->post('/exam/accesses/'.$access->id.'/start')->assertSessionHasNoErrors();
             $attempt = $access->attempts()->latest('id')->firstOrFail();
+            $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertOk();
             $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => [$this->question->id => 'A']])->assertRedirect();
         }
         $receipt = '/exam/attempts/'.$attempt->id;
@@ -312,6 +372,7 @@ class ExamAccessTest extends TestCase
     {
         $access = $this->grant();
         $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start');
+        $this->postJson('/exam/attempts/1/enter')->assertOk();
         $this->post('/exam/attempts/1/submit', ['answers' => [$this->question->id => 'A']])->assertRedirect('/exam/attempts/1');
         $this->post('/exam/attempts/1/submit', ['answers' => [$this->question->id => 'B']]);
         $this->assertSame(1, ExamAttempt::first()->correct_count);
@@ -326,6 +387,7 @@ class ExamAccessTest extends TestCase
         $access = $this->grant();
         $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start');
         $attempt = $access->attempts()->firstOrFail();
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertOk();
         $this->post('/exam/attempts/'.$attempt->id.'/submit', ['answers' => [$this->question->id => 'A']]);
         $this->actingAs($this->admin)->put('/exam-accesses/'.$access->id, [
             'exam_date' => '2026-10-16', 'max_attempts' => 2, 'is_active' => true,
@@ -389,6 +451,7 @@ class ExamAccessTest extends TestCase
     {
         $access = $this->grant();
         $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start');
+        $this->postJson('/exam/attempts/1/enter')->assertOk();
         $this->putJson('/exam/attempts/1/answers', ['answers' => [$this->question->id => 'A']])->assertOk();
         $this->putJson('/exam/attempts/1/answers', ['answers' => [99999 => 'A']])->assertUnprocessable();
         $this->question->update(['correct_option' => 'B']);

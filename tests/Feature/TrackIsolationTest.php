@@ -125,6 +125,7 @@ class TrackIsolationTest extends TestCase
         $exam->questions()->attach($q->id, ['position' => 1]);
         $access = $this->access($student, $exam);
         $this->actingAs($student)->post('/exam/vstep/accesses/'.$access->id.'/start')->assertRedirect('/exam/vstep/attempts/1');
+        $this->postJson('/exam/vstep/attempts/1/enter')->assertOk();
         $this->putJson('/exam/vstep/attempts/1/answers', ['answers' => [$q->id => 'My written answer.']])->assertOk();
         $this->post('/exam/vstep/attempts/1/submit', ['answers' => [$q->id => 'My written answer.']])->assertRedirect();
         $attempt = ExamAttempt::first();
@@ -146,6 +147,7 @@ class TrackIsolationTest extends TestCase
         $exam->questions()->attach($q->id, ['position' => 1]);
         $access = $this->access($student, $exam);
         $this->actingAs($student)->post('/exam/vstep/accesses/'.$access->id.'/start');
+        $this->postJson('/exam/vstep/attempts/1/enter')->assertOk();
         $this->putJson('/exam/vstep/attempts/1/answers', ['answers' => [$q->id => 'recorded']])->assertUnprocessable();
         $this->postJson('/exam/vstep/attempts/1/recordings/'.$q->id, ['recording' => UploadedFile::fake()->create('voice.webm', 100, 'audio/webm')])->assertOk();
         $attempt = ExamAttempt::first();

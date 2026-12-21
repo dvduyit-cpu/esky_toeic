@@ -71,6 +71,7 @@ $candidate = function () {
     Route::get('', [CandidateController::class, 'index']);
     Route::post('/accesses/{examAccess}/start', [CandidateController::class, 'start']);
     Route::get('/attempts/{examAttempt}', [CandidateController::class, 'show']);
+    Route::post('/attempts/{examAttempt}/enter', [CandidateController::class, 'enter']);
     Route::put('/attempts/{examAttempt}/answers', [CandidateController::class, 'save']);
     Route::post('/attempts/{examAttempt}/submit', [CandidateController::class, 'submit']);
     Route::post('/attempts/{examAttempt}/recordings/{questionId}', [CandidateController::class, 'record']);
