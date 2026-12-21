@@ -29,13 +29,73 @@ class ExamRoundTest extends TestCase
         $student = User::factory()->create(['role' => 'student']);
         $access = ExamAccess::create(['user_id' => $student->id, 'exam_id' => $exam->id, 'exam_round_id' => $round->id, 'exam_date' => $payload['exam_date'], 'access_mode' => 'day', 'max_attempts' => 2, 'created_by' => auth()->id()]);
         $this->put($url, ['name' => 'Renamed'])->assertSessionHasNoErrors();
-        $this->put($url, array_replace($payload, ['max_attempts' => 3]))->assertSessionHasErrors('round');
+        $replacement = $this->exam();
+        $schedule = array_replace($payload, ['name' => 'Rescheduled', 'exam_id' => $replacement->id, 'exam_date' => now('Asia/Bangkok')->addDays(2)->toDateString(), 'access_mode' => 'session', 'session_name' => 'Afternoon', 'start_time' => '14:00', 'end_time' => '16:00', 'max_attempts' => 3]);
+        $this->put($url, $schedule)->assertSessionHasNoErrors();
+        foreach ([$round->fresh(), $access->fresh()] as $record) {
+            $this->assertEquals($replacement->id, $record->exam_id);
+            $this->assertSame($schedule['exam_date'], $record->exam_date->toDateString());
+            $this->assertSame('session', $record->access_mode);
+            $this->assertSame('Afternoon', $record->session_name);
+            $this->assertSame('14:00', substr($record->start_time, 0, 5));
+            $this->assertSame('16:00', substr($record->end_time, 0, 5));
+            $this->assertEquals(3, $record->max_attempts);
+        }
+        $this->put($url, array_replace($schedule, ['access_mode' => 'day']))->assertSessionHasNoErrors();
+        $this->assertNull($access->fresh()->start_time);
+        $this->assertNull($access->fresh()->session_name);
         $this->delete($url)->assertSessionHasErrors('delete');
         $this->assertModelExists($access);
         $access->delete();
         $this->delete($url)->assertSessionHasNoErrors();
         $this->assertModelMissing($round);
         $this->assertModelExists($exam);
+    }
+
+    public function test_assigned_round_edits_validate_and_update_all_accounts_atomically(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $exam = $this->exam();
+        $payload = ['name' => 'Original', 'exam_id' => $exam->id, 'exam_date' => now('Asia/Bangkok')->addDay()->toDateString(), 'access_mode' => 'day', 'max_attempts' => 3];
+        $this->post('/manage/toeic/exam-rounds', $payload)->assertSessionHasNoErrors();
+        $round = ExamRound::firstOrFail();
+        $url = '/manage/toeic/exam-rounds/'.$round->id;
+        $accesses = collect();
+        foreach (range(1, 2) as $i) {
+            $student = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
+            $accesses->push(ExamAccess::create(array_diff_key($payload, ['name' => true]) + ['user_id' => $student->id, 'exam_round_id' => $round->id, 'created_by' => auth()->id()]));
+        }
+        $attempts = collect();
+        foreach (range(1, 2) as $number) {
+            $attempts->push($accesses->last()->attempts()->create([
+                'user_id' => $accesses->last()->user_id, 'exam_id' => $exam->id,
+                'attempt_number' => $number, 'started_at' => now(), 'expires_at' => now()->addHour(),
+                'submitted_at' => now(), 'questions_snapshot' => [], 'answers' => [],
+            ]));
+        }
+        $this->put($url, array_replace($payload, ['name' => 'Rejected', 'max_attempts' => 1]))->assertSessionHasErrors('max_attempts');
+        $this->assertSame('Original', $round->fresh()->name);
+        foreach ($accesses as $access) $this->assertEquals(3, $access->fresh()->max_attempts);
+
+        $replacement = $this->exam();
+        $schedule = array_replace($payload, ['name' => 'Updated', 'exam_id' => $replacement->id, 'exam_date' => now('Asia/Bangkok')->addDays(2)->toDateString()]);
+        $duplicate = ExamAccess::create(array_diff_key($schedule, ['name' => true]) + ['user_id' => $accesses->last()->user_id, 'created_by' => auth()->id()]);
+        $this->put($url, $schedule)->assertSessionHasErrors('exam_date');
+        foreach ($accesses as $access) $this->assertEquals($exam->id, $access->fresh()->exam_id);
+        $this->assertSame('Original', $round->fresh()->name);
+        $duplicate->delete();
+
+        $this->put($url, array_replace($schedule, ['exam_id' => $this->exam('vstep')->id]))->assertSessionHasErrors('exam_id');
+        $this->put($url, array_replace($schedule, ['access_mode' => 'session', 'session_name' => 'Invalid', 'start_time' => '16:00', 'end_time' => '14:00']))->assertSessionHasErrors('end_time');
+        $this->put($url, $schedule)->assertSessionHasNoErrors();
+        foreach ($accesses as $access) $this->assertEquals($replacement->id, $access->fresh()->exam_id);
+        foreach ($attempts as $attempt) {
+            $this->assertSame($attempt->getRawOriginal(), $attempt->fresh()->getRawOriginal());
+        }
+        $this->assertSame(2, $accesses->last()->fresh()->used_attempts);
+        $this->assertSame(1, $accesses->last()->fresh()->remaining_attempts);
+        $this->put('/manage/vstep/exam-rounds/'.$round->id, $schedule)->assertNotFound();
+        $this->actingAs(User::factory()->create(['role' => 'teacher', 'managed_tracks' => ['toeic']]))->put($url, $schedule)->assertForbidden();
     }
 
     public function test_round_students_are_scoped_searchable_and_admin_only(): void

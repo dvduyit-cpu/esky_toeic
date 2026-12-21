@@ -265,7 +265,7 @@ class UserController extends Controller
         return DB::transaction(function () use ($request, $examRound) {
             $round = ExamRound::whereKey($examRound->id)->lockForUpdate()->firstOrFail();
             $data = $request->validate(['name' => 'required|string|max:255']);
-            if (!$round->accesses()->exists()) {
+            if ($request->has('exam_id')) {
                 $data += $request->validate([
                     'exam_id' => ['required', Rule::exists('exams', 'id')->where('exam_track', ExamTrack::current())->where('status', 'published')],
                     'exam_date' => 'required|date_format:Y-m-d|after_or_equal:'.now('Asia/Bangkok')->toDateString(),
@@ -277,14 +277,23 @@ class UserController extends Controller
                 if (!Exam::findOrFail($data['exam_id'])->questions()->exists()) throw ValidationException::withMessages(['exam_id' => 'Đề thi chưa có câu hỏi.']);
                 if (now()->gte((new ExamAccess($data))->closesAt())) throw ValidationException::withMessages(['end_time' => 'Ca thi đã kết thúc. Hãy chọn ngày hoặc giờ trong tương lai.']);
                 if ($data['access_mode'] === 'day') $data += ['session_name' => null, 'start_time' => null, 'end_time' => null];
-            } else {
-                // Assigned schedules are managed through individual access records.
-                foreach ($round->only(['exam_id', 'access_mode', 'max_attempts']) as $key => $value) {
-                    if ($request->has($key) && (string) $request->input($key) !== (string) $value) throw ValidationException::withMessages(['round' => 'Khóa đã xếp tài khoản: chỉ có thể đổi tên khóa.']);
+                $accesses = $round->accesses()->orderBy('id')->lockForUpdate()->get();
+                foreach ($accesses as $access) {
+                    if ($data['max_attempts'] < $access->used_attempts) {
+                        throw ValidationException::withMessages(['max_attempts' => 'Số lượt thi phải lớn hơn hoặc bằng số lượt đã sử dụng của mọi tài khoản trong khóa.']);
+                    }
+                    if (ExamAccess::where('user_id', $access->user_id)->whereKeyNot($access->id)
+                        ->where('exam_id', $data['exam_id'])->whereDate('exam_date', $data['exam_date'])
+                        ->where('access_mode', $data['access_mode'])
+                        ->when($data['access_mode'] === 'session', fn ($query) => $query->where('start_time', $data['start_time'].':00'))->exists()) {
+                        throw ValidationException::withMessages(['exam_date' => 'Có tài khoản đã được cấp đề này vào ngày hoặc ca đã chọn.']);
+                    }
                 }
-                foreach (['exam_date' => $round->exam_date->toDateString(), 'session_name' => $round->session_name ?? '', 'start_time' => substr($round->start_time ?? '', 0, 5), 'end_time' => substr($round->end_time ?? '', 0, 5)] as $key => $value) {
-                    if ($request->has($key) && (string) $request->input($key) !== $value) throw ValidationException::withMessages(['round' => 'Khóa đã xếp tài khoản: chỉ có thể đổi tên khóa.']);
-                }
+                $schedule = $data;
+                unset($schedule['name']);
+                foreach ($accesses as $access) $access->update($schedule);
+            } elseif (!$round->accesses()->exists() || count($request->except(['name', '_token', '_method'])) > 0) {
+                throw ValidationException::withMessages(['exam_id' => 'Vui lòng chọn đề thi và điền đầy đủ lịch thi.']);
             }
             $round->update($data);
             return back()->with('success', 'Đã cập nhật khóa thi.');
