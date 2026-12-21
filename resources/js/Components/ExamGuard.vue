@@ -9,12 +9,13 @@ const violated = ref(false);
 const leavePending = ref(false);
 const reason = ref('Click below to enter focused exam mode.');
 const fullscreenError = ref('');
+const entryEnded = ref(false);
 const resumeButton = ref(null);
 const fullscreenSupported = computed(() => !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen);
 let removeNavigationGuard;
 
-function cover(message) {
- if (requesting.value) return;
+function cover(message, force = false) {
+ if (requesting.value && !force) return;
  covered.value = true;
  reason.value = message;
  // Stop listening audio while its question is covered. Recording is left intact.
@@ -22,7 +23,7 @@ function cover(message) {
  nextTick(() => resumeButton.value?.focus({ preventScroll: true }));
 }
 async function resume() {
- if (violated.value || !props.mediaReady || requesting.value || props.submitting) return;
+ if (violated.value || entryEnded.value || !props.mediaReady || requesting.value || props.submitting) return;
  requesting.value = true;
  fullscreenError.value = '';
  try {
@@ -30,11 +31,20 @@ async function resume() {
   if (document.hidden) return;
   if (!started.value && props.enterExam) {
    try { await props.enterExam(); }
-   catch { fullscreenError.value = 'Could not enter the exam. Check your connection and try again.'; return; }
+   catch (failure) {
+    const status = failure.response?.status;
+    entryEnded.value = [401,403,409,419].includes(status);
+    fullscreenError.value = status === 409 ? 'This attempt has ended. Reload to see its current status.'
+     : status === 403 ? 'Exam access is unavailable or has been revoked. Reload to check your access.'
+     : [401,419].includes(status) ? 'Your session has expired. Reload and sign in again.'
+     : status === 422 ? 'This exam is outside its scheduled window. Check your exam schedule.'
+     : 'Could not enter the exam. Check your connection and try again.';
+    return;
+   }
   }
   started.value = true;
   if (document.hidden || (fullscreenSupported.value && !document.fullscreenElement)) {
-   cover('Click resume to return to the exam.');
+   cover('Click resume to return to the exam.', true);
    return;
   }
   covered.value = false;
@@ -60,7 +70,7 @@ function confirmLeave() {
  violation('You confirmed the end of this attempt.');
 }
 function visibility() { if (document.hidden) requestLeave('You left the exam tab.'); }
-function blur() { if (!leavePending.value && !violated.value) cover('The exam window lost focus. Click resume to continue.'); }
+function blur() { if (started.value && !leavePending.value && !violated.value) cover('The exam window lost focus. Click resume to continue.'); }
 function fullscreen() { if (fullscreenSupported.value && !document.fullscreenElement) requestLeave('You exited fullscreen.'); }
 function prevent(event) { event.preventDefault(); }
 function keydown(event) {
@@ -72,7 +82,8 @@ function keydown(event) {
   event.preventDefault();
  }
 }
-function beforeUnload(event) { event.preventDefault(); event.returnValue = ''; }
+function beforeUnload(event) { if (entryEnded.value) return; event.preventDefault(); event.returnValue = ''; }
+function reloadEntry() { window.location.reload(); }
 onMounted(() => {
  document.body.classList.add('exam-session-active');
  window.addEventListener('blur', blur);
@@ -125,8 +136,9 @@ onUnmounted(() => {
     <p v-if="violated && submitError" role="alert" class="error">{{ submitError }}</p>
     <template v-if="violated"><p v-if="submitting" role="status">Submitting, please wait…</p><button v-else @click="emit('violation')">Retry submission</button></template>
     <template v-else-if="leavePending"><button ref="resumeButton" class="secondary" :disabled="requesting || submitting || !mediaReady" @click="resume">{{ requesting ? 'Opening…' : 'Cancel, resume exam' }}</button><button :disabled="requesting || submitting" @click="confirmLeave">OK, submit and leave</button></template>
+    <template v-else-if="entryEnded"><button @click="reloadEntry">Reload exam status</button></template>
     <template v-else><button ref="resumeButton" :disabled="requesting || submitting || !mediaReady" @click="resume">{{ requesting ? 'Opening…' : started ? 'Resume exam' : 'Enter exam' }}</button>
-    <button class="secondary" :disabled="submitting" @click="emit('submit')">Submit and finish</button></template>
+    <button class="secondary" :disabled="requesting || submitting" @click="emit('submit')">Submit and finish</button></template>
    </div>
   </div>
  </div>

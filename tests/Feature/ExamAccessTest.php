@@ -86,6 +86,18 @@ class ExamAccessTest extends TestCase
         $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertStatus(409);
     }
 
+    public function test_exact_deadline_rejects_entry_and_answer_saves(): void
+    {
+        $access = $this->grant();
+        $this->actingAs($this->student)->post('/exam/accesses/'.$access->id.'/start');
+        $attempt = ExamAttempt::firstOrFail();
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertOk();
+        $this->travelTo($attempt->fresh()->expires_at);
+        $this->postJson('/exam/attempts/'.$attempt->id.'/enter')->assertStatus(409);
+        $this->putJson('/exam/attempts/'.$attempt->id.'/answers', ['answers' => [$this->question->id => 'A']])->assertStatus(409);
+        $this->get('/exam/attempts/'.$attempt->id)->assertInertia(fn (Assert $page) => $page->where('attempt.submitted_at', fn ($value) => $value !== null));
+    }
+
     public function test_prepared_attempt_cannot_enter_after_window_closes_or_access_is_revoked(): void
     {
         $access = $this->grant(['access_mode' => 'session', 'start_time' => '09:00', 'end_time' => '10:30']);

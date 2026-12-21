@@ -22,7 +22,7 @@ class CandidateController extends Controller
         $accesses = ExamAccess::where('user_id', auth()->id())->whereHas('exam', fn ($q) => $q->where('exam_track', auth()->user()->exam_track))->with(['exam:id,title,description,duration_minutes,status', 'round:id,name'])->withCount('attempts')->latest('exam_date')->get();
         $attempts = ExamAttempt::whereIn('exam_access_id', $accesses->pluck('id'))->latest()->get(['id', 'exam_access_id', 'attempt_number', 'started_at', 'expires_at', 'submitted_at', 'graded_at']);
         foreach ($attempts as $attempt) {
-            if (! $attempt->submitted_at && $attempt->expires_at->isPast()) {
+            if (! $attempt->submitted_at && ! $attempt->expires_at->isFuture()) {
                 DB::transaction(function () use ($attempt) {
                     ExamAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail()->finish();
                 });
@@ -83,7 +83,7 @@ class CandidateController extends Controller
         $this->authorizeAttempt($examAttempt);
         $attempt = DB::transaction(function () use ($examAttempt) {
             $attempt = ExamAttempt::whereKey($examAttempt->id)->lockForUpdate()->firstOrFail();
-            abort_if($attempt->submitted_at || $attempt->expires_at->isPast(), 409, 'This attempt has ended.');
+            abort_if($attempt->submitted_at || ! $attempt->expires_at->isFuture(), 409, 'This attempt has ended.');
             if (! $attempt->started_at) {
                 $this->assertAvailable($attempt->access);
                 $started = now();
@@ -105,7 +105,7 @@ class CandidateController extends Controller
     public function show(ExamAttempt $examAttempt): Response
     {
         $this->authorizeAttempt($examAttempt);
-        if (! $examAttempt->submitted_at && $examAttempt->expires_at->isPast()) {
+        if (! $examAttempt->submitted_at && ! $examAttempt->expires_at->isFuture()) {
             DB::transaction(fn () => ExamAttempt::whereKey($examAttempt->id)->lockForUpdate()->firstOrFail()->finish());
             $examAttempt->refresh();
         }
@@ -141,7 +141,7 @@ class CandidateController extends Controller
         $this->authorizeAttempt($examAttempt);
         DB::transaction(function () use ($request, $examAttempt) {
             $attempt = ExamAttempt::whereKey($examAttempt->id)->lockForUpdate()->firstOrFail();
-            abort_if($attempt->submitted_at || $attempt->expires_at->isPast(), 409, 'This attempt has ended.');
+            abort_if($attempt->submitted_at || ! $attempt->expires_at->isFuture(), 409, 'This attempt has ended.');
             abort_unless($attempt->started_at, 409, 'Enter the exam before saving answers.');
             $request->validate(['partial' => 'sometimes|boolean']);
             $answers = $this->validatedAnswers($request, $attempt);
