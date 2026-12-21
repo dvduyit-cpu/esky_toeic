@@ -68,10 +68,9 @@ class ExamRoundTest extends TestCase
         $attempts = collect();
         foreach (range(1, 2) as $number) {
             $attempts->push($accesses->last()->attempts()->create([
-                'user_id' => $accesses->last()->user_id, 'exam_id' => $exam->id,
                 'attempt_number' => $number, 'started_at' => now(), 'expires_at' => now()->addHour(),
                 'submitted_at' => now(), 'questions_snapshot' => [], 'answers' => [],
-            ]));
+            ])->fresh());
         }
         $this->put($url, array_replace($payload, ['name' => 'Rejected', 'max_attempts' => 1]))->assertSessionHasErrors('max_attempts');
         $this->assertSame('Original', $round->fresh()->name);
