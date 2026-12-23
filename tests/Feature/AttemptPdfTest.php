@@ -10,6 +10,7 @@ use App\Models\SoftwareSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -132,6 +133,52 @@ class AttemptPdfTest extends TestCase
         $this->get('/manage/toeic/results?search='.urlencode('Nguyễn Văn An'))->assertInertia(fn (AssertableInertia $page) => $page->where('results.total', 21));
         $this->get('/manage/toeic/results?search=Nobody')->assertInertia(fn (AssertableInertia $page) => $page->where('results.total', 0));
         $this->getJson('/manage/toeic/results?per_page=999')->assertUnprocessable();
+    }
+
+    public function test_multiple_round_filters_apply_to_results_excel_and_pdf(): void
+    {
+        [$admin, , $attempt] = $this->fixture();
+        $rounds = [];
+        foreach (range(1, 3) as $number) {
+            $round = ExamRound::create(['name' => 'Khóa '.$number, 'exam_track' => 'toeic', 'exam_id' => $attempt->access->exam_id, 'exam_date' => now()->toDateString(), 'created_by' => $admin->id]);
+            $student = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic']);
+            $access = $attempt->access->replicate();
+            $access->user_id = $student->id;
+            $access->exam_round_id = $round->id;
+            $access->save();
+            $copy = $attempt->replicate();
+            $copy->exam_access_id = $access->id;
+            $copy->questions_snapshot = [['id' => 1, 'part' => 1, 'correct_option' => 'A']];
+            $copy->answers = [1 => 'A'];
+            $copy->save();
+            $rounds[] = $round;
+        }
+        $query = http_build_query(['exam_round_ids' => [$rounds[0]->id, $rounds[1]->id], 'per_page' => 10]);
+        $this->actingAs($admin)->get('/manage/toeic/results?'.$query)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.total', 2)->where('results.per_page', 10)->has('filters.exam_round_ids', 2));
+        $this->get('/manage/toeic/results?exam_round_id='.$rounds[0]->id)->assertInertia(fn (AssertableInertia $page) => $page->where('results.total', 1));
+        $response = $this->get('/manage/toeic/results/export-pdf?'.$query)->assertOk();
+        preg_match_all('~/Type\s*/Page\b~', $response->getContent(), $pages);
+        $this->assertCount(2, $pages[0]);
+        $excel = $this->get('/manage/toeic/results/export?'.$query)->assertOk();
+        $path = tempnam(sys_get_temp_dir(), 'round-filter-');
+        file_put_contents($path, $excel->streamedContent());
+        try {
+            $book = IOFactory::load($path);
+            $sheet = $book->getActiveSheet();
+            $this->assertSame(3, $sheet->getHighestDataRow());
+            $names = [$sheet->getCell('D2')->getValue(), $sheet->getCell('D3')->getValue()];
+            sort($names);
+            $this->assertSame(['Khóa 1', 'Khóa 2'], $names);
+            $book->disconnectWorksheets();
+        } finally {
+            unlink($path);
+        }
+        $this->getJson('/manage/toeic/results?exam_round_ids=bad')->assertUnprocessable();
+        $this->getJson('/manage/toeic/results?exam_round_ids[]=999999')->assertUnprocessable();
+        $otherExam = Exam::create(['title' => 'VSTEP', 'exam_track' => 'vstep', 'duration_minutes' => 60, 'created_by' => $admin->id]);
+        $otherRound = ExamRound::create(['name' => 'VSTEP', 'exam_track' => 'vstep', 'exam_id' => $otherExam->id, 'exam_date' => now()->toDateString(), 'created_by' => $admin->id]);
+        $this->getJson('/manage/toeic/results?exam_round_ids[]='.$otherRound->id)->assertUnprocessable();
     }
 
     public function test_zip_export_contains_one_pdf_per_person_and_honors_selection(): void

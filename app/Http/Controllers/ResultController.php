@@ -29,6 +29,8 @@ class ResultController extends Controller
         return $request->validate([
             'exam_id' => ['nullable', Rule::exists('exams', 'id')->where('exam_track', ExamTrack::current())],
             'exam_round_id' => ['nullable', Rule::exists('exam_rounds', 'id')->where('exam_track', ExamTrack::current())],
+            'exam_round_ids' => ['nullable', 'array', 'max:200'],
+            'exam_round_ids.*' => ['required', 'integer', 'distinct', Rule::exists('exam_rounds', 'id')->where('exam_track', ExamTrack::current())],
             'search' => ['nullable', 'string', 'max:200'],
             'per_page' => ['nullable', 'integer', 'in:10,20,50,100'],
         ]);
@@ -36,9 +38,11 @@ class ResultController extends Controller
 
     private function resultQuery(array $filters)
     {
+        $roundIds = $filters['exam_round_ids'] ?? (isset($filters['exam_round_id']) ? [$filters['exam_round_id']] : []);
+
         return ExamAttempt::whereHas('access.exam', fn ($q) => $q->where('exam_track', ExamTrack::current())->when(auth()->user()->role === 'teacher', fn ($q) => $q->where('created_by', auth()->id())))
             ->when($filters['exam_id'] ?? null, fn ($q, $id) => $q->whereHas('access', fn ($q) => $q->where('exam_id', $id)))
-            ->when($filters['exam_round_id'] ?? null, fn ($q, $id) => $q->whereHas('access', fn ($q) => $q->where('exam_round_id', $id)))
+            ->when($roundIds, fn ($q, $ids) => $q->whereHas('access', fn ($q) => $q->whereIn('exam_round_id', $ids)))
             ->when($filters['search'] ?? null, fn ($q, $search) => $q->whereHas('access.user', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'))))
             ->with('access.user:id,name,email', 'access.exam:id,title,exam_track', 'access.round:id,name')->latest()->orderByDesc('id');
     }
