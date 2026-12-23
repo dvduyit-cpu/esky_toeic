@@ -59,6 +59,14 @@ class ResultController extends Controller
         $rows = (function () use ($query) {
             $number = 0;
             foreach ($query->lazy(100) as $attempt) {
+                $statistics = $attempt->answer_statistics;
+                $counts = [$statistics['answered'], $statistics['unanswered']];
+                if (ExamTrack::current() === 'toeic') {
+                    foreach (range(1, 7) as $part) {
+                        $counts[] = $statistics['parts'][$part]['answered'] ?? 0;
+                        $counts[] = $statistics['parts'][$part]['unanswered'] ?? 0;
+                    }
+                }
                 yield [++$number, $attempt->access->user->name, $attempt->access->user->email,
                     $attempt->access->round?->name, $attempt->access->exam->title, $attempt->attempt_number,
                     $attempt->started_at?->timezone('Asia/Bangkok')->format('d/m/Y H:i:s'),
@@ -68,12 +76,19 @@ class ResultController extends Controller
                     $attempt->graded_at ? $attempt->total_points : null,
                     $attempt->listening_result['correct'] ?? null, $attempt->listening_result['scaled'] ?? null,
                     $attempt->reading_result['correct'] ?? null, $attempt->reading_result['scaled'] ?? null,
-                    $attempt->toeic_total_score];
+                    $attempt->toeic_total_score, ...$counts];
             }
         })();
 
-        return ExcelFiles::download('ket-qua-'.ExamTrack::current().'-'.now('Asia/Bangkok')->format('Ymd-His').'.xlsx',
-            ['STT', 'Họ và tên', 'Số báo danh / Tên đăng nhập', 'Khóa thi', 'Đề thi', 'Lượt thi', 'Bắt đầu (UTC+7)', 'Nộp bài (UTC+7)', 'Trạng thái', 'Tổng câu đúng', 'Điểm theo câu', 'Câu nghe đúng', 'Listening /495', 'Câu đọc đúng', 'Reading /495', 'Tổng TOEIC /990'], $rows);
+        $headers = ['STT', 'Họ và tên', 'Số báo danh / Tên đăng nhập', 'Khóa thi', 'Đề thi', 'Lượt thi', 'Bắt đầu (UTC+7)', 'Nộp bài (UTC+7)', 'Trạng thái', 'Tổng câu đúng', 'Điểm theo câu', 'Câu nghe đúng', 'Listening /495', 'Câu đọc đúng', 'Reading /495', 'Tổng TOEIC /990', 'Tổng câu đã làm', 'Tổng câu chưa làm'];
+        if (ExamTrack::current() === 'toeic') {
+            foreach (range(1, 7) as $part) {
+                $headers[] = 'Part '.$part.' - Đã làm';
+                $headers[] = 'Part '.$part.' - Chưa làm';
+            }
+        }
+
+        return ExcelFiles::download('ket-qua-'.ExamTrack::current().'-'.now('Asia/Bangkok')->format('Ymd-His').'.xlsx', $headers, $rows);
     }
 
     public function bulkPdf(Request $request)

@@ -19,6 +19,11 @@ img { max-width:100%; max-height:420px; } .footer { border-top:1px solid #c6d3e0
 <tr><td><strong>Bắt đầu:</strong> {{ $attempt->started_at->timezone('Asia/Bangkok')->format('d/m/Y H:i:s') }}</td><td><strong>Nộp bài:</strong> {{ $attempt->submitted_at->timezone('Asia/Bangkok')->format('d/m/Y H:i:s') }} (UTC+7)</td></tr></table>
 <div class="summary"><strong>Trạng thái:</strong> {{ $attempt->graded_at ? 'Đã chấm' : 'Chờ chấm tự luận / bài nói' }}<br>
 <strong>Số câu đúng:</strong> {{ $attempt->correct_count }} / {{ count($attempt->questions_snapshot) }} · <strong>Điểm theo câu:</strong> {{ $attempt->total_points ?? 'Chờ chấm đủ' }}
+@php $statistics = $attempt->answer_statistics; @endphp
+<br><strong>Đã làm:</strong> {{ $statistics['answered'] }} · <strong>Chưa làm:</strong> {{ $statistics['unanswered'] }}
+@foreach($statistics['parts'] as $part => $counts)
+<br><strong>Part {{ $part }}:</strong> Đã làm: {{ $counts['answered'] }} · Chưa làm: {{ $counts['unanswered'] }} · Tổng: {{ $counts['total'] }}
+@endforeach
 @foreach(['Listening' => $attempt->listening_result, 'Reading' => $attempt->reading_result] as $name => $section)
 @if($section)<br><strong>{{ $name }}:</strong> {{ $section['correct'] }} / {{ $section['total'] }} câu đúng · {{ $section['scaled'] !== null ? $section['scaled'].' / 495 điểm' : 'Chưa quy đổi (cần đủ 100 câu)' }}@endif
 @endforeach

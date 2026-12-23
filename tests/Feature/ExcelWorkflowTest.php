@@ -157,6 +157,9 @@ class ExcelWorkflowTest extends TestCase
                     $questions[] = ['id' => $id, 'part' => $id <= 100 ? 1 : 5, 'correct_option' => 'A'];
                     if ($id <= 76 || ($id > 100 && $id <= 180)) $answers[$id] = 'A';
                 }
+                $answers[77] = 'B';
+                $answers[78] = '   ';
+                $answers[999] = 'A';
                 $attempt = ExamAttempt::create(['exam_access_id' => $access->id, 'attempt_number' => $number, 'questions_snapshot' => $questions, 'answers' => $answers, 'started_at' => now(), 'expires_at' => now()->addHours(2)]);
                 $attempt->finish();
             }
@@ -171,6 +174,15 @@ class ExcelWorkflowTest extends TestCase
         $this->assertSame(395, $sheet->getCell('M2')->getValue());
         $this->assertSame(395, $sheet->getCell('O2')->getValue());
         $this->assertSame(790, $sheet->getCell('P2')->getValue());
+        $this->assertSame('Tổng câu đã làm', $sheet->getCell('Q1')->getValue());
+        $this->assertSame(157, $sheet->getCell('Q2')->getValue());
+        $this->assertSame(43, $sheet->getCell('R2')->getValue());
+        $this->assertSame(77, $sheet->getCell('S2')->getValue());
+        $this->assertSame(23, $sheet->getCell('T2')->getValue());
+        $this->assertSame(0, $sheet->getCell('U2')->getValue());
+        $this->assertSame(0, $sheet->getCell('V2')->getValue());
+        $this->assertSame(80, $sheet->getCell('AA2')->getValue());
+        $this->assertSame(20, $sheet->getCell('AB2')->getValue());
         $book->disconnectWorksheets();
         $this->get('/manage/toeic/results/export?exam_id='.$other->id)->assertSessionHasErrors('exam_id');
         $teacher = User::factory()->create(['role' => 'teacher']);

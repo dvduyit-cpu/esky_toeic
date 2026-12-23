@@ -26,6 +26,24 @@ class ExamAttempt extends Model
         return $this->sectionResult(1, 4, \App\Support\ToeicListeningScore::class);
     }
 
+    public function getAnswerStatisticsAttribute(): array
+    {
+        $answers = $this->answers ?? [];
+        $statistics = ['total' => 0, 'answered' => 0, 'unanswered' => 0, 'parts' => []];
+        foreach ($this->questions_snapshot ?? [] as $question) {
+            $answered = filled($answers[$question['id']] ?? null);
+            $status = $answered ? 'answered' : 'unanswered';
+            $statistics['total']++;
+            $statistics[$status]++;
+            $part = $question['part'] ?? '?';
+            $statistics['parts'][$part] ??= ['total' => 0, 'answered' => 0, 'unanswered' => 0];
+            $statistics['parts'][$part]['total']++;
+            $statistics['parts'][$part][$status]++;
+        }
+
+        return $statistics;
+    }
+
     public function getReadingResultAttribute(): ?array
     {
         return $this->sectionResult(5, 7, \App\Support\ToeicReadingScore::class);

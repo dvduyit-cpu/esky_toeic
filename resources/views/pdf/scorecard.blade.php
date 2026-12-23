@@ -30,7 +30,9 @@ h1 { font-size:17px; margin:6px 0; text-align:center; }
 <tr><td><strong>Mã bài:</strong> #{{ $attempt->id }} · Lượt {{ $attempt->attempt_number }}</td><td><strong>Nộp bài:</strong> {{ $attempt->submitted_at->timezone('Asia/Bangkok')->format('d/m/Y H:i') }} (UTC+7)</td></tr>
 </table>
 <div class="summary">
+@php $statistics = $attempt->answer_statistics; @endphp
 <strong>Số câu đúng: {{ $attempt->correct_count }} / {{ count($attempt->questions_snapshot) }}</strong>
+ · Đã làm: <strong>{{ $statistics['answered'] }}</strong> · Chưa làm: <strong>{{ $statistics['unanswered'] }}</strong>
 @foreach(['Listening' => $attempt->listening_result, 'Reading' => $attempt->reading_result] as $name => $section)
 @if($section)<br>{{ $name }}: <strong>{{ $section['correct'] }} / {{ $section['total'] }}</strong> câu đúng · Điểm: <strong>{{ $section['scaled'] !== null ? $section['scaled'].' / 495' : 'Chưa quy đổi' }}</strong>@endif
 @endforeach
@@ -55,7 +57,7 @@ h1 { font-size:17px; margin:6px 0; text-align:center; }
     $correct = filled($answer) && $answer === ($question['correct_option'] ?? null);
 @endphp
 @if($part !== $previousPart)
-<tr><td colspan="4" class="part">Part {{ $part }} · {{ $partTotals[$part] }} đúng</td></tr>
+<tr><td colspan="4" class="part">Part {{ $part }} · {{ $partTotals[$part] }} đúng<br>Đã làm: {{ $statistics['parts'][$part]['answered'] }} · Chưa làm: {{ $statistics['parts'][$part]['unanswered'] }}</td></tr>
 @endif
 <tr data-question="{{ $index + 1 }}"><td>{{ $index + 1 }}</td><td class="{{ $correct ? 'correct' : 'incorrect' }}">{{ filled($answer) ? $answer : '—' }}</td><td class="key">{{ $question['correct_option'] ?? '—' }}</td><td class="{{ $correct ? 'correct' : 'incorrect' }}">{{ $correct ? 'Đ' : (filled($answer) ? 'S' : 'B') }}</td></tr>
 @php $previousPart = $part; @endphp

@@ -139,6 +139,11 @@ class AttemptPdfTest extends TestCase
         $attempt->calculateScore();
         $html = view('pdf.scorecard', ['attempt' => $attempt, 'branding' => SoftwareSetting::current(), 'exportedAt' => now()])->render();
         $this->assertSame(200, substr_count($html, 'data-question='));
+        $this->assertSame(134, $attempt->answer_statistics['answered']);
+        $this->assertSame(66, $attempt->answer_statistics['unanswered']);
+        $this->assertStringContainsString('Đã làm: <strong>134</strong>', $html);
+        $this->assertStringContainsString('Chưa làm: <strong>66</strong>', $html);
+        $this->assertStringContainsString('Đã làm: 4 · Chưa làm: 2', $html);
         foreach (range(1, 7) as $part) {
             $this->assertStringContainsString('Part '.$part, $html);
         }
