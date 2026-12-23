@@ -6,6 +6,7 @@ use App\Models\ExamAttempt;
 use App\Models\ExamRound;
 use App\Models\User;
 use App\Support\AttemptPdf;
+use App\Support\AttemptPdfArchive;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Schema;
 
@@ -39,10 +40,26 @@ $access->setRelation('round', new ExamRound(['name' => 'Khóa kiểm tra PDF']))
 $attempts = [];
 foreach (range(1, 100) as $number) {
     $attempt = new ExamAttempt(['id' => $number, 'attempt_number' => 1, 'questions_snapshot' => $questions, 'answers' => $answers, 'correct_count' => 67, 'submitted_at' => now()]);
-    $attempt->setRelation('access', $access);
+    $studentAccess = clone $access;
+    $student = clone $access->user;
+    $student->id = $number;
+    $student->email = 'TS'.str_pad((string) $number, 6, '0', STR_PAD_LEFT);
+    $studentAccess->setRelation('user', $student);
+    $attempt->id = $number;
+    $attempt->setRelation('access', $studentAccess);
     $attempts[] = $attempt;
 }
 $started = microtime(true);
+if (($argv[1] ?? null) === '--zip') {
+    $path = AttemptPdfArchive::create(collect($attempts));
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $files = $zip->numFiles;
+    $zip->close();
+    unlink($path);
+    echo json_encode(['files' => $files, 'peak_bytes' => memory_get_peak_usage(true), 'seconds' => microtime(true) - $started], JSON_THROW_ON_ERROR);
+    exit;
+}
 $pdf = AttemptPdf::renderMany($attempts);
 preg_match_all('~/Type\s*/Page\b~', $pdf, $pages);
 if (isset($argv[1])) {

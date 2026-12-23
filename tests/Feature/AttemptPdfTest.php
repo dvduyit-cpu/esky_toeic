@@ -134,6 +134,54 @@ class AttemptPdfTest extends TestCase
         $this->getJson('/manage/toeic/results?per_page=999')->assertUnprocessable();
     }
 
+    public function test_zip_export_contains_one_pdf_per_person_and_honors_selection(): void
+    {
+        [$admin, , $attempt] = $this->fixture();
+        $attempt->update(['questions_snapshot' => [['id' => 1, 'part' => 1, 'correct_option' => 'A']], 'answers' => [1 => 'A']]);
+        $second = $attempt->replicate();
+        $second->attempt_number = 2;
+        $second->save();
+        $otherStudent = User::factory()->create(['role' => 'student', 'exam_track' => 'toeic', 'name' => '../Nguyễn Văn An', 'email' => 'TS002']);
+        $otherAccess = $attempt->access->replicate();
+        $otherAccess->user_id = $otherStudent->id;
+        $otherAccess->save();
+        $otherAttempt = $attempt->replicate();
+        $otherAttempt->exam_access_id = $otherAccess->id;
+        $otherAttempt->save();
+        $this->actingAs($admin);
+        $url = '/manage/toeic/results/export-pdf?format=zip';
+        foreach (['' => [2, 1], '&ids[]='.$otherAttempt->id => [1]] as $selection => $expectedPages) {
+            $response = $this->get($url.$selection)->assertOk()->assertHeader('Content-Type', 'application/zip');
+            $this->assertStringContainsString('.zip', $response->headers->get('Content-Disposition'));
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+            $path = $response->baseResponse->getFile()->getPathname();
+            $zip = new \ZipArchive;
+            try {
+                $this->assertTrue($zip->open($path));
+                $this->assertSame(count($expectedPages), $zip->numFiles);
+                $actualPages = [];
+                foreach (range(0, $zip->numFiles - 1) as $index) {
+                    $name = $zip->getNameIndex($index);
+                    $this->assertMatchesRegularExpression('/^[a-z0-9-]+-id\d+\.pdf$/', $name);
+                    $pdf = $zip->getFromIndex($index);
+                    $this->assertStringStartsWith('%PDF-', $pdf);
+                    preg_match_all('~/Type\s*/Page\b~', $pdf, $pages);
+                    $actualPages[] = count($pages[0]);
+                }
+                sort($actualPages);
+                sort($expectedPages);
+                $this->assertSame($expectedPages, $actualPages);
+            } finally {
+                $zip->close();
+                @unlink($path);
+            }
+        }
+        $this->assertSame([], glob(storage_path('app/private/result-exports/student-*')));
+        $this->getJson('/manage/toeic/results/export-pdf?format=exe')->assertUnprocessable();
+        $teacher = User::factory()->create(['role' => 'teacher', 'managed_tracks' => ['toeic']]);
+        $this->actingAs($teacher)->get($url.'&ids[]='.$attempt->id)->assertStatus(422);
+    }
+
     public function test_full_toeic_scorecard_has_all_answers_parts_and_exactly_one_a4_page(): void
     {
         [$admin, , $attempt] = $this->fixture();

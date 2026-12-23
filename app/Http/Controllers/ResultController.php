@@ -6,6 +6,7 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamRound;
 use App\Support\AttemptPdf;
+use App\Support\AttemptPdfArchive;
 use App\Support\ExamTrack;
 use App\Support\ExcelFiles;
 use Illuminate\Http\Request;
@@ -97,6 +98,7 @@ class ResultController extends Controller
         $data = $request->validate([
             'ids' => ['sometimes', 'required', 'array', 'min:1'],
             'ids.*' => ['required', 'integer', 'distinct', 'min:1'],
+            'format' => ['sometimes', 'required', 'in:pdf,zip'],
         ]);
         $query = $this->resultQuery($filters)->whereNotNull('submitted_at');
         if (isset($data['ids'])) {
@@ -107,6 +109,16 @@ class ResultController extends Controller
             abort_unless($attempts->count() === count($data['ids']), 422, 'Có bài làm chưa nộp, không thuộc bộ lọc hoặc bạn không có quyền xuất.');
         }
         abort_if($attempts->isEmpty(), 422, 'Không có bài làm đã nộp phù hợp để xuất PDF.');
+
+        if (($data['format'] ?? 'pdf') === 'zip') {
+            $archive = AttemptPdfArchive::create($attempts);
+
+            return response()->download($archive, 'ket-qua-'.ExamTrack::current().'-'.now('Asia/Bangkok')->format('Ymd-His').'.zip', [
+                'Content-Type' => 'application/zip',
+                'Cache-Control' => 'private, no-store, max-age=0',
+                'X-Content-Type-Options' => 'nosniff',
+            ])->deleteFileAfterSend(true);
+        }
 
         return response(AttemptPdf::renderMany($attempts), 200, [
             'Content-Type' => 'application/pdf',
