@@ -23,11 +23,11 @@ h1 { font-size:17px; margin:6px 0; text-align:center; }
 </style></head>
 <body>
 <div class="brand">{{ $branding['software_name'] }} @if($branding['organization_name']) · {{ $branding['organization_name'] }} @endif</div>
-<h1>BẢNG ĐIỂM CÁ NHÂN TOEIC</h1>
+<h1>{{ $attempt->merge_sources ? 'BẢNG ĐIỂM GHÉP TOEIC' : 'BẢNG ĐIỂM CÁ NHÂN TOEIC' }}</h1>
 <table class="meta">
 <tr><td><strong>Họ tên:</strong> {{ $attempt->access->user->name }}</td><td><strong>Tài khoản / SBD:</strong> {{ $attempt->access->user->email }}</td></tr>
 <tr><td><strong>Đề thi:</strong> {{ $attempt->access->exam->title }}</td><td><strong>Khóa thi:</strong> {{ $attempt->access->round?->name ?? '—' }}</td></tr>
-<tr><td><strong>Mã bài:</strong> #{{ $attempt->id }} · Lượt {{ $attempt->attempt_number }}</td><td><strong>Nộp bài:</strong> {{ $attempt->submitted_at->timezone('Asia/Bangkok')->format('d/m/Y H:i') }} (UTC+7)</td></tr>
+<tr><td><strong>Mã bài:</strong> #{{ $attempt->id }} · {{ $attempt->merge_sources ? 'Kết quả ghép' : 'Lượt '.$attempt->attempt_number }}</td><td><strong>{{ $attempt->merge_sources ? 'Ghép lúc:' : 'Nộp bài:' }}</strong> {{ $attempt->submitted_at->timezone('Asia/Bangkok')->format('d/m/Y H:i') }} (UTC+7)</td></tr>
 </table>
 <div class="summary">
 @php $statistics = $attempt->answer_statistics; @endphp
@@ -65,5 +65,5 @@ h1 { font-size:17px; margin:6px 0; text-align:center; }
 </tbody></table></td>
 @endforeach
 </tr></table>
-<div class="footer">Điểm và đáp án theo bài làm đã lưu · Xuất lúc {{ $exportedAt->format('d/m/Y H:i') }} (UTC+7).</div>
+<div class="footer">@if($attempt->merge_sources)Nguồn ghép: {{ $attempt->merge_description }}<br>@endif Điểm và đáp án theo bài làm đã lưu · Xuất lúc {{ $exportedAt->format('d/m/Y H:i') }} (UTC+7).</div>
 </body></html>

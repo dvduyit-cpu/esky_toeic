@@ -109,6 +109,23 @@ Tư liệu đề (ảnh/âm thanh) dùng đường dẫn tương đối trong `s
 
 ## Cấu hình phần mềm và giao diện
 
+### Ghép kết quả TOEIC theo Part
+
+Trong **Bài làm & kết quả**, tích chọn 2–20 bài đã nộp của cùng thí sinh và cùng đề, rồi bấm **Ghép điểm** bên dưới bảng. Chọn lượt nguồn cho từng Part 1–7 hoặc dùng nút **Part 1–5 từ lượt đầu, Part 6–7 từ lượt cuối**. Mỗi Part phải đủ số câu TOEIC tương ứng. Bảng xem trước hiển thị số câu đúng, đã làm và chưa làm trước khi lưu.
+
+Kết quả ghép được lưu thành một dòng có nhãn **Ghép**, tính lại Listening, Reading và tổng TOEIC. Bài thi gốc không thay đổi và kết quả ghép không dùng thêm lượt thi. Nguồn từng Part được lưu kèm và hiển thị khi xem bài, xuất Excel hoặc PDF; có thể chọn kết quả ghép để xuất PDF/ZIP như các kết quả khác.
+
+Khi cập nhật phiên bản này trên host, upload mã nguồn mới (gồm `database/migrations`) và `public/build`, rồi chạy tại thư mục chứa `artisan`:
+
+```bash
+php artisan migrate --force
+php artisan optimize:clear
+```
+
+Migration bổ sung dữ liệu kết quả ghép; không chạy `migrate:fresh` khi cập nhật hệ thống đang có bài thi.
+
+### Thiết lập chung
+
 Quản trị viên mở **Cấu hình phần mềm** trong nhóm Quản trị chung, hoặc truy cập `/settings`.
 
 - **Thông tin phần mềm → Chỉnh sửa**: đổi tên, dòng mô tả, đơn vị, logo, footer chính/phụ, lời chào đăng nhập và email hỗ trợ. Logo hỗ trợ PNG/JPG/WebP, tối đa 2 MB và 2048 × 2048 pixel. Có thể bỏ logo để dùng biểu tượng mặc định.

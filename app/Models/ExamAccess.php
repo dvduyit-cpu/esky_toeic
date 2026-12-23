@@ -16,6 +16,7 @@ class ExamAccess extends Model
     public function getUsedAttemptsAttribute(): int
     {
         $total = $this->attributes['attempts_count'] ?? $this->attempts()->count();
+
         return max(0, (int) $total - (int) $this->quota_start_count);
     }
 
@@ -56,6 +57,6 @@ class ExamAccess extends Model
 
     public function attempts(): HasMany
     {
-        return $this->hasMany(ExamAttempt::class);
+        return $this->hasMany(ExamAttempt::class)->whereNull('merge_sources');
     }
 }

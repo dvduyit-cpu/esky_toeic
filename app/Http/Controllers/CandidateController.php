@@ -20,7 +20,7 @@ class CandidateController extends Controller
     public function index(): Response
     {
         $accesses = ExamAccess::where('user_id', auth()->id())->whereHas('exam', fn ($q) => $q->where('exam_track', auth()->user()->exam_track))->with(['exam:id,title,description,duration_minutes,status', 'round:id,name'])->withCount('attempts')->latest('exam_date')->get();
-        $attempts = ExamAttempt::whereIn('exam_access_id', $accesses->pluck('id'))->latest()->get(['id', 'exam_access_id', 'attempt_number', 'started_at', 'expires_at', 'submitted_at', 'graded_at']);
+        $attempts = ExamAttempt::whereNull('merge_sources')->whereIn('exam_access_id', $accesses->pluck('id'))->latest()->get(['id', 'exam_access_id', 'attempt_number', 'started_at', 'expires_at', 'submitted_at', 'graded_at']);
         foreach ($attempts as $attempt) {
             if (! $attempt->submitted_at && ! $attempt->expires_at->isFuture()) {
                 DB::transaction(function () use ($attempt) {
@@ -177,6 +177,7 @@ class CandidateController extends Controller
 
     private function authorizeAttempt(ExamAttempt $attempt): void
     {
+        abort_if($attempt->merge_sources !== null, 404);
         abort_unless($attempt->access->user_id === auth()->id(), 403);
         if (! $attempt->submitted_at) {
             abort_unless($attempt->access->is_active && $attempt->access->exam->status === 'published', 403, 'Exam access has been suspended.');

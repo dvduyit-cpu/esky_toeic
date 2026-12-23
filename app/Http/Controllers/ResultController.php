@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamRound;
+use App\Support\AttemptMerger;
 use App\Support\AttemptPdf;
 use App\Support\AttemptPdfArchive;
 use App\Support\ExamTrack;
@@ -39,13 +40,13 @@ class ResultController extends Controller
             ->when($filters['exam_id'] ?? null, fn ($q, $id) => $q->whereHas('access', fn ($q) => $q->where('exam_id', $id)))
             ->when($filters['exam_round_id'] ?? null, fn ($q, $id) => $q->whereHas('access', fn ($q) => $q->where('exam_round_id', $id)))
             ->when($filters['search'] ?? null, fn ($q, $search) => $q->whereHas('access.user', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'))))
-            ->with('access.user:id,name,email', 'access.exam:id,title,exam_track', 'access.round:id,name')->latest();
+            ->with('access.user:id,name,email', 'access.exam:id,title,exam_track', 'access.round:id,name')->latest()->orderByDesc('id');
     }
 
     public function index(Request $request)
     {
         $filters = $this->filters($request);
-        $results = $this->resultQuery($filters)->paginate($filters['per_page'] ?? 20)->withQueryString()->through(fn ($attempt) => $attempt->only(['id', 'attempt_number', 'answers', 'submitted_at', 'correct_count', 'total_points', 'graded_at', 'manual_scores', 'listening_result', 'reading_result', 'toeic_total_score']) + ['student' => $attempt->access->user, 'exam' => $attempt->access->exam, 'questions' => $attempt->questions_snapshot]);
+        $results = $this->resultQuery($filters)->paginate($filters['per_page'] ?? 20)->withQueryString()->through(fn ($attempt) => $attempt->only(['id', 'attempt_number', 'answers', 'submitted_at', 'correct_count', 'total_points', 'graded_at', 'manual_scores', 'listening_result', 'reading_result', 'toeic_total_score', 'merge_sources', 'merge_description']) + ['student' => $attempt->access->user, 'exam' => $attempt->access->exam, 'questions' => $attempt->questions_snapshot]);
 
         return Inertia::render('Results', [
             'results' => $results, 'filters' => $filters,
@@ -69,15 +70,15 @@ class ResultController extends Controller
                     }
                 }
                 yield [++$number, $attempt->access->user->name, $attempt->access->user->email,
-                    $attempt->access->round?->name, $attempt->access->exam->title, $attempt->attempt_number,
+                    $attempt->access->round?->name, $attempt->access->exam->title, $attempt->merge_sources ? 'Ghép' : $attempt->attempt_number,
                     $attempt->started_at?->timezone('Asia/Bangkok')->format('d/m/Y H:i:s'),
                     $attempt->submitted_at?->timezone('Asia/Bangkok')->format('d/m/Y H:i:s'),
-                    ! $attempt->submitted_at ? 'Đang làm' : ($attempt->graded_at ? 'Đã chấm' : 'Chờ chấm'),
+                    $attempt->merge_sources ? 'Đã ghép' : (! $attempt->submitted_at ? 'Đang làm' : ($attempt->graded_at ? 'Đã chấm' : 'Chờ chấm')),
                     $attempt->submitted_at ? $attempt->correct_count : null,
                     $attempt->graded_at ? $attempt->total_points : null,
                     $attempt->listening_result['correct'] ?? null, $attempt->listening_result['scaled'] ?? null,
                     $attempt->reading_result['correct'] ?? null, $attempt->reading_result['scaled'] ?? null,
-                    $attempt->toeic_total_score, ...$counts];
+                    $attempt->toeic_total_score, ...$counts, $attempt->merge_sources ? 'Kết quả ghép' : 'Bài thi gốc', $attempt->merge_description];
             }
         })();
 
@@ -88,6 +89,8 @@ class ResultController extends Controller
                 $headers[] = 'Part '.$part.' - Chưa làm';
             }
         }
+        $headers[] = 'Loại kết quả';
+        $headers[] = 'Nguồn ghép theo Part';
 
         return ExcelFiles::download('ket-qua-'.ExamTrack::current().'-'.now('Asia/Bangkok')->format('Ymd-His').'.xlsx', $headers, $rows);
     }
@@ -150,6 +153,30 @@ class ResultController extends Controller
         });
 
         return back()->with('success', 'Đã lưu điểm chấm bài.');
+    }
+
+    public function merge(Request $request)
+    {
+        abort_unless(ExamTrack::current() === 'toeic', 404);
+        $rules = [
+            'ids' => ['required', 'array', 'min:2', 'max:20'],
+            'ids.*' => ['required', 'integer', 'distinct', 'min:1'],
+            'parts' => ['required', 'array:1,2,3,4,5,6,7', 'size:7'],
+        ];
+        foreach (range(1, 7) as $part) {
+            $rules['parts.'.$part] = ['required', 'integer', 'min:1'];
+        }
+        $data = $request->validate($rules);
+        $result = DB::transaction(function () use ($data) {
+            $attempts = $this->resultQuery([])->whereKey($data['ids'])->whereNull('merge_sources')->whereNotNull('submitted_at')->lockForUpdate()->get();
+            if ($attempts->count() !== count($data['ids'])) {
+                throw ValidationException::withMessages(['ids' => 'Có bài chưa nộp, là kết quả ghép hoặc bạn không có quyền sử dụng.']);
+            }
+
+            return AttemptMerger::create($attempts, $data['parts'], auth()->id());
+        });
+
+        return back()->with('success', 'Đã lưu kết quả ghép #'.$result->id.'. Điểm Listening, Reading và tổng TOEIC đã được tính lại.');
     }
 
     public function pdf(Request $request, ExamAttempt $examAttempt)

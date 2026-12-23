@@ -63,13 +63,13 @@ final class ToeicScorecardPdf
                 }
             }
             $text(24, 20, $branding['software_name'].' · '.($branding['organization_name'] ?? ''), 547, 9, $blue, true);
-            $text(147, 40, 'BẢNG ĐIỂM CÁ NHÂN TOEIC', 410, 15, $black, true);
+            $text(147, 40, $attempt->merge_sources ? 'BẢNG ĐIỂM GHÉP TOEIC' : 'BẢNG ĐIỂM CÁ NHÂN TOEIC', 410, 15, $black, true);
             $text(24, 67, 'Họ tên: '.$attempt->access->user->name, 266, 9, $black, true);
             $text(303, 67, 'Tài khoản / SBD: '.$attempt->access->user->email, 268);
             $text(24, 86, 'Đề thi: '.$attempt->access->exam->title, 547);
             $text(24, 105, 'Khóa thi: '.($attempt->access->round?->name ?? '—'), 547);
-            $text(24, 124, 'Mã bài: #'.$attempt->id.' · Lượt '.$attempt->attempt_number, 266);
-            $text(303, 124, 'Nộp: '.$attempt->submitted_at?->timezone('Asia/Bangkok')->format('d/m/Y H:i').' (UTC+7)', 268);
+            $text(24, 124, 'Mã bài: #'.$attempt->id.($attempt->merge_sources ? ' · Kết quả ghép' : ' · Lượt '.$attempt->attempt_number), 266);
+            $text(303, 124, ($attempt->merge_sources ? 'Ghép lúc: ' : 'Nộp: ').$attempt->submitted_at?->timezone('Asia/Bangkok')->format('d/m/Y H:i').' (UTC+7)', 268);
             $text(24, 145, 'Số câu đúng: '.$attempt->correct_count.' / '.count($questions).' · Đã làm: '.$statistics['answered'].' · Chưa làm: '.$statistics['unanswered'], 547, 9, $black, true);
             $sections = [];
             foreach (['Listening' => $attempt->listening_result, 'Reading' => $attempt->reading_result] as $name => $section) {
@@ -113,6 +113,10 @@ final class ToeicScorecardPdf
                         $canvas->filled_rectangle($x, $y, 132, 9.8, [0.94, 0.96, 0.98]);
                     }
                     $canvas->rectangle($x, $y, 132, 9.8, $border, 0.35);
+                    $questionIndex = $column * 50 + $row;
+                    if ($questionIndex > 0 && ($question['part'] ?? '?') !== ($questions[$questionIndex - 1]['part'] ?? '?')) {
+                        $canvas->line($x, $y, $x + 132, $y, $blue, 1.5);
+                    }
                     $offset = 0;
                     $values = [$column * 50 + $row + 1, $question['part'] ?? '?', filled($answer) ? $answer : '—', $question['correct_option'] ?? '—', $correct ? 'Đ' : (filled($answer) ? 'S' : 'B')];
                     foreach ($values as $i => $value) {
@@ -125,7 +129,11 @@ final class ToeicScorecardPdf
                     $y += 9.8;
                 }
             }
-            $text(24, 795, 'Điểm và đáp án theo bài làm đã lưu · Xuất lúc '.$exportedAt.' (UTC+7).', 450, 7);
+            if ($attempt->merge_sources) {
+                $description = collect($attempt->merge_sources)->map(fn ($source, $part) => 'P'.$part.': L'.$source['attempt_number'].' (#'.$source['attempt_id'].')')->implode('; ');
+                $text(24, 789, 'Nguồn ghép: '.$description, 547, 6.5);
+            }
+            $text(24, 805, 'Điểm và đáp án theo bài làm đã lưu · Xuất lúc '.$exportedAt.' (UTC+7).', 450, 7);
         }
         $canvas->page_text(510, 812, '{PAGE_NUM} / {PAGE_COUNT}', $regular, 7);
 

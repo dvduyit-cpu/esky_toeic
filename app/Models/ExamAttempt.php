@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\ToeicListeningScore;
+use App\Support\ToeicReadingScore;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -13,7 +15,7 @@ class ExamAttempt extends Model
 
     protected function casts(): array
     {
-        return ['manual_scores' => 'array', 'recordings' => 'array', 'total_points' => 'float', 'graded_at' => 'datetime', 'questions_snapshot' => 'array', 'answers' => 'array', 'started_at' => 'datetime', 'expires_at' => 'datetime', 'submitted_at' => 'datetime'];
+        return ['merge_sources' => 'array', 'manual_scores' => 'array', 'recordings' => 'array', 'total_points' => 'float', 'graded_at' => 'datetime', 'questions_snapshot' => 'array', 'answers' => 'array', 'started_at' => 'datetime', 'expires_at' => 'datetime', 'submitted_at' => 'datetime'];
     }
 
     public function access(): BelongsTo
@@ -23,7 +25,13 @@ class ExamAttempt extends Model
 
     public function getListeningResultAttribute(): ?array
     {
-        return $this->sectionResult(1, 4, \App\Support\ToeicListeningScore::class);
+        return $this->sectionResult(1, 4, ToeicListeningScore::class);
+    }
+
+    public function getMergeDescriptionAttribute(): string
+    {
+        return collect($this->merge_sources ?? [])->map(fn ($source, $part) => 'Part '.$part.': lượt '.$source['attempt_number'].' (#'.$source['attempt_id'].')'
+        )->implode('; ');
     }
 
     public function getAnswerStatisticsAttribute(): array
@@ -46,24 +54,29 @@ class ExamAttempt extends Model
 
     public function getReadingResultAttribute(): ?array
     {
-        return $this->sectionResult(5, 7, \App\Support\ToeicReadingScore::class);
+        return $this->sectionResult(5, 7, ToeicReadingScore::class);
     }
 
     public function getToeicTotalScoreAttribute(): ?int
     {
         $listening = $this->listening_result['scaled'] ?? null;
         $reading = $this->reading_result['scaled'] ?? null;
+
         return count($this->questions_snapshot ?? []) === 200 && $listening !== null && $reading !== null ? $listening + $reading : null;
     }
 
     private function sectionResult(int $firstPart, int $lastPart, string $conversion): ?array
     {
-        if (!$this->submitted_at || $this->access->exam->exam_track !== 'toeic') return null;
-        $questions = collect($this->questions_snapshot)->filter(fn ($q) =>
-            isset($q['part']) && (int) $q['part'] >= $firstPart && (int) $q['part'] <= $lastPart && ($q['kind'] ?? 'mcq') === 'mcq');
-        if ($questions->isEmpty()) return null;
+        if (! $this->submitted_at || $this->access->exam->exam_track !== 'toeic') {
+            return null;
+        }
+        $questions = collect($this->questions_snapshot)->filter(fn ($q) => isset($q['part']) && (int) $q['part'] >= $firstPart && (int) $q['part'] <= $lastPart && ($q['kind'] ?? 'mcq') === 'mcq');
+        if ($questions->isEmpty()) {
+            return null;
+        }
         $answers = $this->answers ?? [];
         $correct = $questions->filter(fn ($q) => ($answers[$q['id']] ?? null) === $q['correct_option'])->count();
+
         return [
             'correct' => $correct, 'total' => $questions->count(),
             'scaled' => $questions->count() === 100 ? $conversion::fromRaw($correct) : null,
