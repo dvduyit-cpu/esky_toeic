@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\ExamRound;
+use App\Support\AttemptPdf;
 use App\Support\ExamTrack;
+use App\Support\ExcelFiles;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -20,8 +25,10 @@ class ResultController extends Controller
     private function filters(Request $request): array
     {
         return $request->validate([
-            'exam_id' => ['nullable', \Illuminate\Validation\Rule::exists('exams', 'id')->where('exam_track', ExamTrack::current())],
-            'exam_round_id' => ['nullable', \Illuminate\Validation\Rule::exists('exam_rounds', 'id')->where('exam_track', ExamTrack::current())],
+            'exam_id' => ['nullable', Rule::exists('exams', 'id')->where('exam_track', ExamTrack::current())],
+            'exam_round_id' => ['nullable', Rule::exists('exam_rounds', 'id')->where('exam_track', ExamTrack::current())],
+            'search' => ['nullable', 'string', 'max:200'],
+            'per_page' => ['nullable', 'integer', 'in:10,20,50,100'],
         ]);
     }
 
@@ -30,18 +37,19 @@ class ResultController extends Controller
         return ExamAttempt::whereHas('access.exam', fn ($q) => $q->where('exam_track', ExamTrack::current())->when(auth()->user()->role === 'teacher', fn ($q) => $q->where('created_by', auth()->id())))
             ->when($filters['exam_id'] ?? null, fn ($q, $id) => $q->whereHas('access', fn ($q) => $q->where('exam_id', $id)))
             ->when($filters['exam_round_id'] ?? null, fn ($q, $id) => $q->whereHas('access', fn ($q) => $q->where('exam_round_id', $id)))
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->whereHas('access.user', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'))))
             ->with('access.user:id,name,email', 'access.exam:id,title,exam_track', 'access.round:id,name')->latest();
     }
 
     public function index(Request $request)
     {
         $filters = $this->filters($request);
-        $results = $this->resultQuery($filters)->paginate(15)->withQueryString()->through(fn ($attempt) => $attempt->only(['id', 'attempt_number', 'answers', 'submitted_at', 'correct_count', 'total_points', 'graded_at', 'manual_scores', 'listening_result', 'reading_result', 'toeic_total_score']) + ['student' => $attempt->access->user, 'exam' => $attempt->access->exam, 'questions' => $attempt->questions_snapshot]);
+        $results = $this->resultQuery($filters)->paginate($filters['per_page'] ?? 20)->withQueryString()->through(fn ($attempt) => $attempt->only(['id', 'attempt_number', 'answers', 'submitted_at', 'correct_count', 'total_points', 'graded_at', 'manual_scores', 'listening_result', 'reading_result', 'toeic_total_score']) + ['student' => $attempt->access->user, 'exam' => $attempt->access->exam, 'questions' => $attempt->questions_snapshot]);
 
         return Inertia::render('Results', [
             'results' => $results, 'filters' => $filters,
-            'exams' => \App\Models\Exam::where('exam_track', ExamTrack::current())->when(auth()->user()->role === 'teacher', fn ($q) => $q->where('created_by', auth()->id()))->orderBy('title')->get(['id', 'title']),
-            'exam_rounds' => \App\Models\ExamRound::where('exam_track', ExamTrack::current())->whereHas('exam', fn ($q) => $q->when(auth()->user()->role === 'teacher', fn ($q) => $q->where('created_by', auth()->id())))->orderByDesc('exam_date')->get(['id', 'name']),
+            'exams' => Exam::where('exam_track', ExamTrack::current())->when(auth()->user()->role === 'teacher', fn ($q) => $q->where('created_by', auth()->id()))->orderBy('title')->get(['id', 'title']),
+            'exam_rounds' => ExamRound::where('exam_track', ExamTrack::current())->whereHas('exam', fn ($q) => $q->when(auth()->user()->role === 'teacher', fn ($q) => $q->where('created_by', auth()->id())))->orderByDesc('exam_date')->get(['id', 'name']),
         ]);
     }
 
@@ -55,7 +63,7 @@ class ResultController extends Controller
                     $attempt->access->round?->name, $attempt->access->exam->title, $attempt->attempt_number,
                     $attempt->started_at?->timezone('Asia/Bangkok')->format('d/m/Y H:i:s'),
                     $attempt->submitted_at?->timezone('Asia/Bangkok')->format('d/m/Y H:i:s'),
-                    !$attempt->submitted_at ? 'Đang làm' : ($attempt->graded_at ? 'Đã chấm' : 'Chờ chấm'),
+                    ! $attempt->submitted_at ? 'Đang làm' : ($attempt->graded_at ? 'Đã chấm' : 'Chờ chấm'),
                     $attempt->submitted_at ? $attempt->correct_count : null,
                     $attempt->graded_at ? $attempt->total_points : null,
                     $attempt->listening_result['correct'] ?? null, $attempt->listening_result['scaled'] ?? null,
@@ -63,8 +71,34 @@ class ResultController extends Controller
                     $attempt->toeic_total_score];
             }
         })();
-        return \App\Support\ExcelFiles::download('ket-qua-'.ExamTrack::current().'-'.now('Asia/Bangkok')->format('Ymd-His').'.xlsx',
+
+        return ExcelFiles::download('ket-qua-'.ExamTrack::current().'-'.now('Asia/Bangkok')->format('Ymd-His').'.xlsx',
             ['STT', 'Họ và tên', 'Số báo danh / Tên đăng nhập', 'Khóa thi', 'Đề thi', 'Lượt thi', 'Bắt đầu (UTC+7)', 'Nộp bài (UTC+7)', 'Trạng thái', 'Tổng câu đúng', 'Điểm theo câu', 'Câu nghe đúng', 'Listening /495', 'Câu đọc đúng', 'Reading /495', 'Tổng TOEIC /990'], $rows);
+    }
+
+    public function bulkPdf(Request $request)
+    {
+        $filters = $this->filters($request);
+        $data = $request->validate([
+            'ids' => ['sometimes', 'required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'distinct', 'min:1'],
+        ]);
+        $query = $this->resultQuery($filters)->whereNotNull('submitted_at');
+        if (isset($data['ids'])) {
+            $query->whereKey($data['ids']);
+        }
+        $attempts = $query->get();
+        if (isset($data['ids'])) {
+            abort_unless($attempts->count() === count($data['ids']), 422, 'Có bài làm chưa nộp, không thuộc bộ lọc hoặc bạn không có quyền xuất.');
+        }
+        abort_if($attempts->isEmpty(), 422, 'Không có bài làm đã nộp phù hợp để xuất PDF.');
+
+        return response(AttemptPdf::renderMany($attempts), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="ket-qua-'.ExamTrack::current().'-'.now('Asia/Bangkok')->format('Ymd-His').'.pdf"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function grade(Request $request, ExamAttempt $examAttempt)
@@ -97,13 +131,15 @@ class ResultController extends Controller
         abort_unless($examAttempt->submitted_at, 422, 'Chỉ xuất PDF khi thí sinh đã nộp bài.');
         $examAttempt->loadMissing('access.user', 'access.exam', 'access.round');
         $filename = 'bai-lam-'.$examAttempt->id.'.pdf';
-        return response(\App\Support\AttemptPdf::render($examAttempt), 200, [
+
+        return response(AttemptPdf::render($examAttempt), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => ($request->boolean('download') ? 'attachment' : 'inline').'; filename="'.$filename.'"',
             'Cache-Control' => 'private, no-store, max-age=0',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
+
     public function recording(ExamAttempt $examAttempt, string $questionId)
     {
         $this->owner($examAttempt);

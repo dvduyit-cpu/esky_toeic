@@ -63,6 +63,7 @@ $management = function () {
     Route::put('/exams/{exam}/shuffle-reading', [ExamController::class, 'shuffleReading']);
     Route::get('/results', [ResultController::class, 'index']);
     Route::get('/results/export', [ResultController::class, 'export']);
+    Route::get('/results/export-pdf', [ResultController::class, 'bulkPdf']);
     Route::put('/results/{examAttempt}', [ResultController::class, 'grade']);
     Route::get('/results/{examAttempt}/pdf', [ResultController::class, 'pdf']);
     Route::get('/results/{examAttempt}/recordings/{questionId}', [ResultController::class, 'recording']);

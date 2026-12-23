@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Models\Exam;
 use App\Models\ExamAccess;
 use App\Models\ExamAttempt;
+use App\Models\ExamRound;
+use App\Models\SoftwareSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class AttemptPdfTest extends TestCase
@@ -25,6 +28,7 @@ class AttemptPdfTest extends TestCase
                 ['id' => 2, 'part' => 7, 'kind' => 'essay', 'content' => 'Viết đoạn văn.', 'max_points' => 5],
             ], 'answers' => [1 => 'A', 2 => 'Bài làm tiếng Việt.'], 'manual_scores' => [2 => 4], 'started_at' => now(), 'expires_at' => now()->addHour()]);
         $attempt->finish();
+
         return [$admin, $student, $attempt];
     }
 
@@ -45,7 +49,7 @@ class AttemptPdfTest extends TestCase
     public function test_document_contains_saved_answers_marks_and_escaped_question_content(): void
     {
         [, , $attempt] = $this->fixture();
-        $html = view('pdf.attempt', ['attempt' => $attempt, 'branding' => \App\Models\SoftwareSetting::current(), 'images' => [], 'exportedAt' => now()])->render();
+        $html = view('pdf.attempt', ['attempt' => $attempt, 'branding' => SoftwareSetting::current(), 'images' => [], 'exportedAt' => now()])->render();
         $this->assertStringContainsString('Nguyễn Văn An', $html);
         $this->assertStringContainsString('Bài làm tiếng Việt.', $html);
         $this->assertStringContainsString('First option', $html);
@@ -67,6 +71,54 @@ class AttemptPdfTest extends TestCase
         $this->get($url)->assertStatus(422);
     }
 
+    public function test_bulk_pdf_filters_rounds_selection_and_permissions(): void
+    {
+        [$admin, $student, $attempt] = $this->fixture();
+        $attempt->update(['questions_snapshot' => [['id' => 1, 'part' => 1, 'correct_option' => 'A']], 'answers' => [1 => 'A']]);
+        $round = ExamRound::create(['name' => 'Khóa A', 'exam_track' => 'toeic', 'exam_id' => $attempt->access->exam_id, 'exam_date' => now()->toDateString(), 'created_by' => $admin->id]);
+        $attempt->access->update(['exam_round_id' => $round->id]);
+        $second = $attempt->replicate();
+        $second->attempt_number = 2;
+        $second->save();
+        $pending = $attempt->replicate();
+        $pending->attempt_number = 3;
+        $pending->submitted_at = null;
+        $pending->save();
+        $url = '/manage/toeic/results/export-pdf';
+        $this->actingAs($admin);
+        foreach (['?exam_round_id='.$round->id => 2, '?ids[]='.$second->id => 1] as $query => $expected) {
+            $response = $this->get($url.$query)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            $this->assertStringContainsString('attachment;', $response->headers->get('Content-Disposition'));
+            preg_match_all('~/Type\s*/Page\b~', $response->getContent(), $pages);
+            $this->assertCount($expected, $pages[0]);
+        }
+        $this->get($url.'?ids[]='.$pending->id)->assertStatus(422);
+        $this->get($url.'?search=Nobody')->assertStatus(422);
+        $this->getJson($url.'?ids=bad')->assertUnprocessable();
+        $this->actingAs($student)->get($url)->assertForbidden();
+        $teacher = User::factory()->create(['role' => 'teacher', 'managed_tracks' => ['toeic']]);
+        $this->actingAs($teacher)->get($url.'?ids[]='.$attempt->id)->assertStatus(422);
+        $this->actingAs($admin)->get('/manage/vstep/results/export-pdf?ids[]='.$attempt->id)->assertStatus(422);
+    }
+
+    public function test_results_search_and_page_sizes(): void
+    {
+        [$admin, $student, $attempt] = $this->fixture();
+        for ($number = 2; $number <= 21; $number++) {
+            $copy = $attempt->replicate();
+            $copy->attempt_number = $number;
+            $copy->save();
+        }
+        $this->actingAs($admin);
+        foreach ([10, 20, 50, 100] as $size) {
+            $this->get('/manage/toeic/results?per_page='.$size.'&search='.urlencode($student->email))->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Results')->where('results.per_page', $size)->where('results.total', 21)->has('results.data', min(21, $size)));
+        }
+        $this->get('/manage/toeic/results?search='.urlencode('Nguyễn Văn An'))->assertInertia(fn (AssertableInertia $page) => $page->where('results.total', 21));
+        $this->get('/manage/toeic/results?search=Nobody')->assertInertia(fn (AssertableInertia $page) => $page->where('results.total', 0));
+        $this->getJson('/manage/toeic/results?per_page=999')->assertUnprocessable();
+    }
+
     public function test_full_toeic_scorecard_has_all_answers_parts_and_exactly_one_a4_page(): void
     {
         [$admin, , $attempt] = $this->fixture();
@@ -79,13 +131,17 @@ class AttemptPdfTest extends TestCase
                 default => 7,
             };
             $questions[] = ['id' => $number, 'part' => $part, 'correct_option' => 'A', 'content' => 'Question '.$number];
-            if ($number % 3 !== 0) $answers[$number] = $number % 3 === 1 ? 'A' : 'B';
+            if ($number % 3 !== 0) {
+                $answers[$number] = $number % 3 === 1 ? 'A' : 'B';
+            }
         }
         $attempt->update(['questions_snapshot' => $questions, 'answers' => $answers]);
         $attempt->calculateScore();
-        $html = view('pdf.scorecard', ['attempt' => $attempt, 'branding' => \App\Models\SoftwareSetting::current(), 'exportedAt' => now()])->render();
+        $html = view('pdf.scorecard', ['attempt' => $attempt, 'branding' => SoftwareSetting::current(), 'exportedAt' => now()])->render();
         $this->assertSame(200, substr_count($html, 'data-question='));
-        foreach (range(1, 7) as $part) $this->assertStringContainsString('Part '.$part, $html);
+        foreach (range(1, 7) as $part) {
+            $this->assertStringContainsString('Part '.$part, $html);
+        }
         $this->assertStringContainsString('class="correct">A</td><td class="key">A</td>', $html);
         $this->assertStringContainsString('class="incorrect">B</td><td class="key">A</td>', $html);
         $this->assertStringContainsString('class="incorrect">—</td><td class="key">A</td>', $html);
@@ -95,5 +151,11 @@ class AttemptPdfTest extends TestCase
         preg_match_all('~/Type\s*/Page\b~', $pdf, $pages);
         $this->assertCount(1, $pages[0]);
         $this->assertMatchesRegularExpression('~/MediaBox\s*\[0[.0]*\s+0[.0]*\s+595\.\d+\s+841\.\d+\]~', $pdf);
+        $second = $attempt->replicate();
+        $second->attempt_number = 2;
+        $second->save();
+        $bulk = $this->get('/manage/toeic/results/export-pdf?ids[]='.$attempt->id.'&ids[]='.$second->id)->assertOk();
+        preg_match_all('~/Type\s*/Page\b~', $bulk->getContent(), $bulkPages);
+        $this->assertCount(2, $bulkPages[0]);
     }
 }
