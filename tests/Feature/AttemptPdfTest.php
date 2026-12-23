@@ -10,11 +10,26 @@ use App\Models\SoftwareSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class AttemptPdfTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_one_hundred_full_scorecards_render_within_shared_host_limits(): void
+    {
+        $process = new Process([
+            PHP_BINARY, '-d', 'memory_limit=128M', '-d', 'max_execution_time=30',
+            base_path('tests/Fixtures/render_toeic_scorecards.php'),
+        ], base_path());
+        $process->setTimeout(30);
+        $process->mustRun();
+        $result = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(100, $result['pages']);
+        $this->assertLessThan(128 * 1024 * 1024, $result['peak_bytes']);
+        $this->assertLessThan(30, $result['seconds']);
+    }
 
     private function fixture(): array
     {

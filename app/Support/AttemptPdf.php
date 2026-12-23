@@ -16,6 +16,13 @@ final class AttemptPdf
 
     public static function renderMany(iterable $attempts): string
     {
+        $attempts = collect($attempts);
+        if ($attempts->isNotEmpty() && $attempts->every(fn ($attempt) => $attempt->access->exam->exam_track === 'toeic'
+            && count($attempt->questions_snapshot ?? []) <= 200
+            && collect($attempt->questions_snapshot)->every(fn ($q) => ($q['kind'] ?? 'mcq') === 'mcq')
+        )) {
+            return ToeicScorecardPdf::render($attempts);
+        }
         $options = new Options;
         $options->setDefaultFont('DejaVu Sans');
         $options->setIsRemoteEnabled(false);
