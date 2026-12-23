@@ -19,8 +19,11 @@ final class AttemptPdf
         $options->setIsFontSubsettingEnabled(true);
         $options->setTempDir(sys_get_temp_dir());
         $options->setFontCache(storage_path('framework/cache'));
+        $compact = $attempt->access->exam->exam_track === 'toeic'
+            && count($attempt->questions_snapshot) <= 200
+            && collect($attempt->questions_snapshot)->every(fn ($question) => ($question['kind'] ?? 'mcq') === 'mcq');
         $images = [];
-        foreach ($attempt->questions_snapshot as $question) {
+        foreach ($compact ? [] : $attempt->questions_snapshot as $question) {
             $path = $question['media_path'] ?? null;
             if (!is_string($path) || !preg_match('/\.(png|jpe?g|gif|webp)$/i', $path)) continue;
             $base = realpath(storage_path('app/public'));
@@ -33,7 +36,7 @@ final class AttemptPdf
         }
         $pdf = new Dompdf($options);
         $pdf->setPaper('A4');
-        $pdf->loadHtml(view('pdf.attempt', [
+        $pdf->loadHtml(view($compact ? 'pdf.scorecard' : 'pdf.attempt', [
             'attempt' => $attempt, 'branding' => SoftwareSetting::current(),
             'images' => $images, 'exportedAt' => now('Asia/Bangkok'),
         ])->render(), 'UTF-8');

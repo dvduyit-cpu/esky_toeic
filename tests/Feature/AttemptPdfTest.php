@@ -66,4 +66,34 @@ class AttemptPdfTest extends TestCase
         $attempt->update(['submitted_at' => null]);
         $this->get($url)->assertStatus(422);
     }
+
+    public function test_full_toeic_scorecard_has_all_answers_parts_and_exactly_one_a4_page(): void
+    {
+        [$admin, , $attempt] = $this->fixture();
+        $questions = [];
+        $answers = [];
+        for ($number = 1; $number <= 200; $number++) {
+            $part = match (true) {
+                $number <= 6 => 1, $number <= 31 => 2, $number <= 70 => 3,
+                $number <= 100 => 4, $number <= 130 => 5, $number <= 146 => 6,
+                default => 7,
+            };
+            $questions[] = ['id' => $number, 'part' => $part, 'correct_option' => 'A', 'content' => 'Question '.$number];
+            if ($number % 3 !== 0) $answers[$number] = $number % 3 === 1 ? 'A' : 'B';
+        }
+        $attempt->update(['questions_snapshot' => $questions, 'answers' => $answers]);
+        $attempt->calculateScore();
+        $html = view('pdf.scorecard', ['attempt' => $attempt, 'branding' => \App\Models\SoftwareSetting::current(), 'exportedAt' => now()])->render();
+        $this->assertSame(200, substr_count($html, 'data-question='));
+        foreach (range(1, 7) as $part) $this->assertStringContainsString('Part '.$part, $html);
+        $this->assertStringContainsString('class="correct">A</td><td class="key">A</td>', $html);
+        $this->assertStringContainsString('class="incorrect">B</td><td class="key">A</td>', $html);
+        $this->assertStringContainsString('class="incorrect">—</td><td class="key">A</td>', $html);
+        $response = $this->actingAs($admin)->get('/manage/toeic/results/'.$attempt->id.'/pdf');
+        $response->assertOk();
+        $pdf = $response->getContent();
+        preg_match_all('~/Type\s*/Page\b~', $pdf, $pages);
+        $this->assertCount(1, $pages[0]);
+        $this->assertMatchesRegularExpression('~/MediaBox\s*\[0[.0]*\s+0[.0]*\s+595\.\d+\s+841\.\d+\]~', $pdf);
+    }
 }
